@@ -1,0 +1,125 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newSheet, derived, updateLife, advanceDeath, castOutcome, remaining, skills, progression, setDogmaKnown, recordDogmaUse } from '../js/eblis-rules.js';
+
+test('progressão do Mártir e 24 perícias', () => {
+  assert.equal(skills.length, 24);
+  assert.deepEqual(progression.map(row => [row.bp, row.dogmas]), [[2,3],[2,4],[2,4],[3,5],[3,5],[3,6],[4,6],[4,7],[4,7],[5,8],[5,8],[5,9],[6,9],[6,10],[6,12]]);
+  const sheet = newSheet();
+  sheet.attributes = { FOR: 2, AGI: 3, VIG: 4, INT: 2, SEN: 1, CAR: 3 };
+  let result = derived(sheet);
+  assert.equal(result.lifeMax, 28);
+  assert.equal(result.corruptionMax, 15);
+  assert.equal(result.defense, 13);
+  assert.equal(result.additionalSkills, 8);
+  assert.equal(result.inventory, 8);
+  assert.equal(result.skills.poder.total, 5);
+  assert.equal(result.dodge, null);
+  sheet.skills.reflexos = { trained: true };
+  sheet.skills.tenacidade = { trained: true };
+  result = derived(sheet);
+  assert.equal(result.dodge, 15);
+  assert.equal(result.generalDodge, 15);
+  assert.equal(result.block, 6);
+  sheet.resources.level = 3;
+  assert.equal(derived(sheet).lifeMax, null);
+  sheet.vigorByLevel = { 1: 1, 2: 2, 3: 3 };
+  assert.equal(derived(sheet).lifeMax, 40);
+  sheet.overrides.lifeMax = 45;
+  assert.equal(derived(sheet).lifeMax, 45);
+});
+
+test('Pacto da Morte, contador desconhecido e retorno a 1 PV', () => {
+  const sheet = newSheet();
+  sheet.resources.level = 2;
+  updateLife(sheet, 0);
+  assert.equal(sheet.death.rounds, null);
+  assert.equal(advanceDeath(sheet), false);
+  sheet.death.rounds = 3;
+  advanceDeath(sheet);
+  assert.equal(sheet.death.rounds, 2);
+  updateLife(sheet, 1);
+  updateLife(sheet, 1);
+  assert.equal(sheet.resources.corruption, 1);
+  updateLife(sheet, 0);
+  updateLife(sheet, 1);
+  assert.equal(sheet.resources.corruption, 2);
+});
+
+test('liturgia acompanha limites sem preencher saldos importados', () => {
+  const sheet = newSheet();
+  sheet.resources.level = 2;
+  assert.equal(setDogmaKnown(sheet, 'desejo', true), false);
+  for (const id of ['sangue', 'dor', 'fome', 'sermao']) assert.equal(setDogmaKnown(sheet, id, true), true);
+  assert.equal(setDogmaKnown(sheet, 'confissao', true), false);
+  assert.equal(remaining(sheet, 'sangue'), null);
+  sheet.dogmas.sangue.spent = 0;
+  assert.equal(recordDogmaUse(sheet, 'sangue'), true);
+  assert.equal(remaining(sheet, 'sangue'), 1);
+  sheet.resources.level = 4;
+  assert.equal(remaining(sheet, 'sangue'), 2);
+  assert.equal(sheet.dogmas.sangue.active, true);
+});
+
+test('falha de Poder gera corrupção, com DT de resistência separada', () => {
+  const sheet = newSheet();
+  sheet.attributes.CAR = 3;
+  let cast = castOutcome(sheet, 2, 10);
+  assert.deepEqual(cast, { power: 5, checkDC: 18, resistanceDC: 13, failed: true, corruption: 2, damageBonus: 0, advantage: true });
+  sheet.resources.level = 5;
+  cast = castOutcome(sheet, 2, 10);
+  assert.equal(cast.corruption, 1);
+  assert.equal(cast.resistanceDC, 16);
+  assert.equal(cast.damageBonus, 3);
+  assert.equal(castOutcome(sheet, 4, 10).failed, null);
+});
+
+test('capacidade única, bolsa e Consumir Arcano nos níveis 1, 2, 3, 5 e 6', async () => {
+  const { inventoryState } = await import('../js/eblis-rules.js');
+  const sheet = newSheet();
+  sheet.entries = [
+    { id: 'arma', category: 'weapon' },
+    { id: 'objeto', category: 'item' },
+    { id: 'runa', category: 'rune', quantity: 4, inBag: true },
+    { id: 'magia', category: 'magic', consumed: true, maxUses: 3, remainingUses: 2 },
+    { id: 'anotacao', category: 'ability' },
+  ];
+  const original = structuredClone(sheet.entries);
+  for (const [level, main, bag, bagOverflow, consumed] of [
+    [1, 7, 0, 4, 0], [2, 7, 0, 4, 0], [3, 5, 2, 2, 0], [5, 3, 4, 0, 0], [6, 2, 4, 0, 1],
+  ]) {
+    sheet.resources.level = level;
+    const state = inventoryState(sheet);
+    assert.equal(state.main.capacity, 6);
+    assert.equal(state.main.used, main);
+    assert.equal(state.main.free, Math.max(0, 6 - main));
+    assert.equal(state.main.excess, Math.max(0, main - 6));
+    assert.equal(state.bag.used, bag);
+    assert.equal(state.bag.excess, bagOverflow);
+    assert.equal(state.arcana.used, consumed);
+    assert.equal(state.items[3].maxUses, 3 + consumed);
+  }
+  assert.deepEqual(sheet.entries, original);
+});
+
+test('edições devem resolver ou preservar os excessos, sem criar outros', async () => {
+  const { inventoryState, inventoryExpansion } = await import('../js/eblis-rules.js');
+  const sheet = newSheet();
+  sheet.attributes.FOR = 1;
+  sheet.resources.level = 3;
+  sheet.entries = [
+    { category: 'item', quantity: 5 },
+    { category: 'rune', quantity: 2 },
+    { category: 'weapon', spaces: 0 },
+  ];
+  const full = inventoryState(sheet);
+  const occupied = inventoryState({ ...sheet, entries: [...sheet.entries, { category: 'magic' }] });
+  assert.equal(inventoryExpansion(full, occupied), 'main');
+  const movedEntries = sheet.entries.map(entry => entry.category === 'rune' ? { ...entry, inBag: true } : entry);
+  const moved = inventoryState({ ...sheet, entries: movedEntries });
+  assert.equal(inventoryExpansion(full, moved), null);
+  assert.equal(moved.main.used, 5);
+  assert.equal(inventoryExpansion(moved, inventoryState({
+    ...sheet, entries: [...movedEntries, { category: 'rune', inBag: true }],
+  })), 'bag');
+});

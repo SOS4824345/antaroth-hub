@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#190f10">
+  <title>Eblis · As Torres de Antaroth</title>
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="../css/character-symbol.css">
+  <link rel="stylesheet" href="../css/eblis.css">
+  <script type="module" src="../js/eblis-online.js"></script>
+</head>
+<body data-theme="sangue">
+  <a class="skip" href="#combate">Pular para o combate</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a href="../index.html" data-hub-link>← <span>As Torres de Antaroth</span></a>
+      <a href="#arquivo">Histórico e backups <span aria-hidden="true">↘</span></a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="identity" aria-labelledby="title">
+      <div class="identity-copy">
+        <p class="eyebrow">Mártir · Vol-Kareth</p>
+        <h1 id="title">Eblis</h1>
+        <div class="identity-fields">
+          <label>Nível <input id="level" type="number" min="1" max="15" inputmode="numeric"></label>
+        </div>
+        <span id="mobile-save-indicator" class="mobile-only mobile-save" aria-hidden="true"></span>
+      </div>
+      <div class="identity-mark" aria-hidden="true">
+        <svg viewBox="0 0 230 230" fill="none">
+          <circle cx="115" cy="115" r="99"/><circle cx="115" cy="115" r="90" stroke-dasharray="1 4"/>
+          <circle cx="115" cy="115" r="73"/><circle cx="115" cy="115" r="59"/>
+          <path d="M115 12v45m0 116v45M12 115h45m116 0h45M42 42l35 35m76 76 35 35M188 42l-35 35m-76 76-35 35"/>
+          <path d="M115 23 196 162H34ZM115 207 34 68h162Z"/>
+          <path class="breaks" d="m50 49 19 23-3 21 27 22 16 0 18 25 15-4 23 25 21 18M130 43l-13 35 17 26-15 18 10 20-5 38"/>
+          <path d="m13 84 18 3 12-5m-28 14 9 1 11-5m156 48 14 5 9-3m-19 11 13-1 10 4" class="margins"/>
+        </svg>
+        <span class="character-symbol"><span></span></span>
+      </div>
+    </section>
+    <nav class="tabs" aria-label="Seções da ficha">
+      <a href="#combate">Combate</a><a href="#pericias">Perícias</a><a href="#registros">Inventário</a>
+      <a href="#liturgia">Habilidades</a><a href="#anotacoes">Anotações</a>
+      <span id="quick-save-status" class="quick-save" aria-hidden="true"></span>
+    </nav>
+    <noscript><p>Ative o JavaScript para preencher, salvar e recuperar a ficha local.</p></noscript>
+    <p id="startup" class="state" role="status">Carregando a ficha…</p>
+
+    <div id="sheet-content" hidden>
+      <div id="mobile-combat-slot" class="mobile-combat-slot" hidden></div>
+      <section class="chapter combat" id="combate" aria-labelledby="combat-title">
+        <h2 id="combat-title" class="sr-only">Combate</h2>
+        <div id="combat-pinned">
+        <div class="vitals">
+          <div class="vital life">
+            <label for="life">Pontos de vida</label>
+            <div class="vital-values"><input id="life" type="number" min="0" inputmode="numeric" placeholder="—"><span aria-hidden="true">/</span><output id="life-max" aria-label="PV máximos"></output></div>
+            <div class="steps"><button type="button" data-nudge="life:-1" aria-label="Reduzir PV em 1">−</button><button type="button" data-nudge="life:1" aria-label="Aumentar PV em 1">+</button></div>
+            <div class="vital-track" id="life-track" role="meter" aria-label="Pontos de vida" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span></span></div>
+          </div>
+          <div class="vital corruption">
+            <label for="corruption">Corrupção</label>
+            <div class="vital-values"><input id="corruption" type="number" min="0" inputmode="numeric"><span aria-hidden="true">/</span><output id="corruption-max" aria-label="Corrupção máxima"></output></div>
+            <div class="steps"><button type="button" data-nudge="corruption:-1" aria-label="Reduzir Corrupção em 1">−</button><button type="button" data-nudge="corruption:1" aria-label="Aumentar Corrupção em 1">+</button></div>
+            <div class="vital-track" id="corruption-track" role="meter" aria-label="Corrupção" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span></span></div>
+          </div>
+        </div>
+        <p id="combat-state" class="state" role="status" hidden></p>
+        </div>
+        <div id="death-panel" class="death" hidden>
+          <div><h3>Pacto da Morte</h3><p class="note">Você pode agir a 0 PV. Voltar a 1 PV acrescenta 1 Corrupção por ocorrência.</p></div>
+          <label>Rodadas restantes <input id="death-rounds" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+          <div class="actions"><button type="button" id="advance-round">Avançar rodada</button><button type="button" id="failed-skill">Registrar falha de perícia</button></div>
+        </div>
+        <div class="combat-line">
+          <div><h3>Estatísticas</h3><dl id="combat-metrics" class="metrics"></dl></div>
+          <div><h3>Atributos</h3><div id="attributes" class="attribute-line"></div></div>
+        </div>
+        <details class="ruled" id="adjustments">
+          <summary>Ajustes da ficha</summary>
+          <p id="reaction-note" class="note"></p>
+          <div class="field-grid">
+            <label>Identificação <input id="identification" type="text" autocomplete="off" maxlength="70"></label>
+            <label>Fórmula de Esquiva <select id="dodge-rule"><option value="class">Mártir · 10 + Reflexos</option><option value="general">Regra geral · Defesa + BP</option></select></label>
+          </div>
+          <div id="overrides" class="field-grid"></div>
+          <p class="note">Em níveis posteriores, informe o VIG de cada nível ou ajuste os PV máximos.</p>
+          <div id="vigor-history" class="field-grid"></div>
+        </details>
+      </section>
+
+      <div class="sheet-columns">
+        <section class="chapter" id="pericias" aria-labelledby="skills-title">
+          <h2 id="skills-title">Perícias</h2>
+          <p id="training-count" class="note"></p>
+          <details class="skill-ledger" id="skill-ledger" open>
+            <summary>Tabela de perícias</summary>
+            <div class="skill-tools">
+              <button type="button" id="skill-advanced-open" class="text-button">Ajustes de perícia</button>
+              <button type="button" id="skill-roll-open" class="text-button">Rolar perícia</button>
+            </div>
+            <p id="skill-result" class="notice" role="status" hidden></p>
+            <div class="skill-table-scroll" role="region" aria-label="Tabela de perícias" tabindex="0">
+              <table class="skills"><caption class="sr-only">Perícias, atributos e bônus</caption>
+                <thead><tr><th scope="col">Nome</th><th scope="col">Atributo</th><th scope="col">Prof.</th><th scope="col">Valor</th></tr></thead>
+                <tbody id="skill-rows"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <div class="right-column">
+          <section class="chapter inventory" id="registros" aria-labelledby="records-title">
+            <div class="chapter-head"><h2 id="records-title">Inventário</h2><button type="button" id="add-item" class="text-button">+ Adicionar item</button></div>
+            <p id="inventory-status" class="inventory-status" aria-live="polite"></p>
+            <p id="inventory-placement-note" class="note" hidden></p>
+            <p id="inventory-feedback" class="notice" role="status" hidden></p>
+            <div id="inventory-items"></div>
+            <section id="rune-bag" class="rune-bag" aria-labelledby="rune-bag-title" hidden>
+              <div class="chapter-head"><h3 id="rune-bag-title">Bolsa de runas</h3><p id="rune-bag-status" class="note"></p></div>
+              <div id="rune-bag-items"></div>
+            </section>
+          </section>
+
+          <section class="chapter liturgy" id="liturgia" aria-labelledby="liturgy-title">
+            <h2 id="liturgy-title">Habilidades</h2>
+            <div class="chapter-head"><h3>Liturgia</h3><p id="dogma-count" class="note"></p></div>
+            <div id="dogma-ledger"></div>
+            <details class="ruled" id="dogma-catalog"><summary>Escolher dogmas</summary><div id="dogma-choices"></div></details>
+            <details class="ruled" id="rite-tools"><summary>Descanso e ritos de classe</summary>
+              <button type="button" id="long-rest">Registrar descanso longo</button>
+              <div id="class-rites"></div>
+            </details>
+            <p id="liturgy-feedback" class="notice" role="status" hidden></p>
+            <details class="ruled" id="class-details"><summary>Habilidades de classe e progressão</summary>
+              <div id="class-abilities"></div>
+              <details><summary>Tabela de progressão até o nível 15</summary><ol id="progression-table" class="progression"></ol></details>
+            </details>
+            <div class="chapter-head"><h3>Habilidades adquiridas</h3><button type="button" id="add-ability" class="text-button">+ Adicionar habilidade</button></div>
+            <div id="acquired-records"></div>
+          </section>
+        </div>
+      </div>
+
+      <details class="chapter campaign" id="campaign"><summary>Registros da campanha</summary>
+        <div id="record-groups" class="record-groups"></div>
+      </details>
+
+      <section class="chapter writing" id="anotacoes" aria-labelledby="writing-title">
+        <h2 id="writing-title">Condições e anotações</h2>
+        <div class="field-grid"><label>Condições <textarea id="conditions" rows="4" maxlength="15000"></textarea></label>
+          <label>Anotações livres <textarea id="notes" rows="4" maxlength="15000"></textarea></label></div>
+      </section>
+
+      <section class="chapter archive" id="arquivo" aria-labelledby="archive-title">
+        <h2 id="archive-title">Histórico e backups</h2>
+        <a class="mobile-only mobile-notes" href="#anotacoes">Condições e anotações</a>
+        <p id="save-status" class="notice" role="status"></p>
+        <div class="actions">
+          <button type="button" id="save-now">Salvar agora</button>
+          <button type="button" id="load-latest" hidden>Carregar versão salva</button>
+          <button type="button" id="export-json">Exportar JSON</button>
+          <button type="button" id="export-html">Exportar HTML offline</button>
+          <label class="file-label">Importar HTML ou JSON <input id="import-file" type="file" accept=".html,.htm,.json,text/html,application/json"></label>
+        </div>
+        <p id="archive-feedback" class="notice" role="status" hidden></p>
+        <div id="prepared-download" class="actions prepared-download" hidden>
+          <a id="download-file" class="accent-button" download>Baixar arquivo</a>
+          <button type="button" id="share-file" hidden>Compartilhar arquivo</button>
+        </div>
+        <div class="actions history-controls">
+          <label>Versão salva <select id="history"></select></label>
+          <button type="button" id="restore">Revisar recuperação</button>
+        </div>
+        <details id="eblis-sync" hidden>
+          <summary>Sincronização</summary>
+          <p id="sync-feedback" class="notice" role="status"></p>
+          <button type="button" id="sync-open-login">Entrar na sincronização</button>
+          <div id="sync-controls" class="actions" hidden>
+            <button type="button" id="sync-retry">Sincronizar agora</button>
+            <button type="button" id="sync-logout">Sair da sincronização</button>
+          </div>
+          <div id="sync-compare" hidden>
+            <p id="sync-compare-label"></p>
+            <details><summary>Comparar os dados</summary>
+              <label>Base da sincronização <textarea id="sync-base" rows="4" readonly></textarea></label>
+              <label>Cópia neste dispositivo <textarea id="sync-local" rows="6" readonly></textarea></label>
+              <label>Cópia da nuvem <textarea id="sync-remote" rows="6" readonly></textarea></label>
+            </details>
+            <div class="actions">
+              <button type="button" id="sync-keep-local">Usar cópia deste dispositivo</button>
+              <button type="button" id="sync-keep-cloud">Usar cópia da nuvem</button>
+            </div>
+          </div>
+          <details id="sync-history-panel" hidden>
+            <summary>Histórico da nuvem</summary>
+            <div class="actions">
+              <label>Revisão <select id="sync-history"></select></label>
+              <button type="button" id="sync-history-more">Carregar versões anteriores</button>
+              <button type="button" id="sync-history-restore">Recuperar revisão</button>
+            </div>
+            <label id="sync-history-preview-label" hidden>Dados da revisão
+              <textarea id="sync-history-preview" rows="6" readonly></textarea>
+            </label>
+          </details>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Navegação da ficha" hidden>
+    <a href="#combate">Combate</a>
+    <a href="#pericias">Perícias</a>
+    <a href="#registros">Inventário</a>
+    <a href="#liturgia">Habilidades</a>
+    <a href="#arquivo">Arquivo</a>
+  </nav>
+  <p id="mobile-live-status" class="sr-only" role="status" hidden></p>
+
+  <dialog id="eblis-access" class="review" aria-labelledby="eblis-access-title">
+    <h2 id="eblis-access-title">Acesso à ficha do Eblis</h2>
+    <form id="sync-auth" class="actions" method="dialog">
+      <label>Senha <input id="sync-password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" id="sync-login" class="accent-button">Entrar</button>
+    </form>
+    <p id="sync-auth-feedback" class="notice" role="status"></p>
+    <div class="actions">
+      <button type="button" id="sync-access-retry" hidden>Tentar acessar novamente</button>
+      <button type="button" id="sync-local-mode">Continuar neste dispositivo</button>
+    </div>
+  </dialog>
+
+  <dialog id="skill-dialog" class="review" aria-labelledby="skill-dialog-title">
+    <form method="dialog"><button type="submit" class="close-review" aria-label="Fechar perícias">×</button></form>
+    <h2 id="skill-dialog-title">Perícias</h2>
+    <label>Perícia <select id="selected-skill"></select></label>
+    <div id="skill-edit-fields" class="field-grid" hidden></div>
+    <div id="skill-roll-fields" hidden>
+      <label>DT da perícia (opcional) <input id="skill-dc" type="number" min="1" placeholder="—"></label>
+      <button type="button" id="roll-skill" class="accent-button">Rolar</button>
+      <p class="notice" id="skill-dialog-result" role="status" hidden></p>
+    </div>
+  </dialog>
+
+  <dialog id="record-editor" class="review" aria-labelledby="record-editor-title">
+    <form method="dialog"><button type="submit" class="close-review" aria-label="Fechar edição">×</button></form>
+    <h2 id="record-editor-title">Editar registro</h2>
+    <form id="record-form"></form>
+    <p id="editor-feedback" class="notice" role="alert" hidden></p>
+  </dialog>
+
+  <dialog id="review-dialog" class="review" aria-labelledby="review-title">
+    <form method="dialog"><button type="submit" class="close-review" aria-label="Fechar prévia">×</button></form>
+    <p class="eyebrow">Conferência</p>
+    <h2 id="review-title">Prévia</h2>
+    <div id="review-content"></div>
+    <p id="review-error" class="notice" role="alert" hidden></p>
+    <button type="button" id="confirm-review" class="accent-button">Confirmar</button>
+  </dialog>
+</body>
+</html>

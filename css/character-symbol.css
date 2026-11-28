@@ -1,0 +1,39 @@
+.character-symbol {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: var(--character-symbol-size, 56px);
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  border: 1px solid var(--accent);
+  border-radius: var(--seal-shape, 50%);
+  color: var(--accent);
+  opacity: .72;
+}
+
+.character-symbol::before, .character-symbol::after {
+  position: absolute;
+  box-sizing: border-box;
+  content: "";
+}
+
+.character-symbol::before {
+  inset: -5px;
+  border: 1px dotted currentColor;
+  border-radius: inherit;
+}
+
+.character-symbol::after {
+  inset: 8px;
+  border: 1px solid currentColor;
+  border-radius: var(--seal-inner, 0);
+  rotate: var(--seal-turn, 45deg);
+  opacity: .58;
+}
+
+.character-symbol span {
+  width: 5px;
+  aspect-ratio: 1;
+  background: currentColor;
+  rotate: 45deg;
+}

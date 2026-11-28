@@ -1,0 +1,46 @@
+/* Tinta ativa, luz ambiente e geometria dos símbolos de personagem. */
+[data-theme="sangue"] {
+  --accent: #df9b8e;
+  --wash: #542a27;
+  --surface: #30201b;
+}
+
+[data-theme="vinho"] {
+  --accent: #d9add3;
+  --wash: #4f304d;
+  --surface: #2e2029;
+  --seal-inner: 50%;
+  --seal-turn: 0deg;
+}
+
+[data-theme="cobre"] {
+  --accent: #e4bb83;
+  --wash: #5e4025;
+  --surface: #372719;
+  --seal-shape: 0;
+  --seal-turn: 0deg;
+}
+
+[data-theme="celeste"] {
+  --accent: #aabfdc;
+  --wash: #263b59;
+  --surface: #202733;
+  --seal-inner: 25%;
+}
+
+[data-theme="nevoa"] {
+  --accent: #bcccb7;
+  --wash: #374638;
+  --surface: #292e26;
+  --seal-shape: 35%;
+  --seal-inner: 50%;
+}
+
+[data-theme="oceano"] {
+  --accent: #a3cbd2;
+  --wash: #24474f;
+  --surface: #202e31;
+  --seal-shape: 44% 44% 25% 25%;
+  --seal-inner: 50%;
+  --seal-turn: 0deg;
+}

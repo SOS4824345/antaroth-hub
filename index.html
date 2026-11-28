@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171412">
+  <meta name="description" content="Seletor de personagens da campanha As Torres de Antaroth, mestrada por Alice.">
+  <title>As Torres de Antaroth</title>
+  <link rel="stylesheet" href="./css/hub.css">
+  <link rel="stylesheet" href="./css/character-symbol.css">
+  <link rel="stylesheet" href="./css/themes.css">
+  <script type="module" src="./js/hub.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#roda">Pular para a roda</a>
+  <header class="masthead shell">
+    <h1><span class="artifact-mark" aria-hidden="true"></span> As Torres de Antaroth</h1>
+    <p>Campanha de Alice</p>
+  </header>
+
+  <main class="stage shell" id="roda">
+    <noscript><p>Ative o JavaScript para girar a roda e abrir as fichas reservadas.</p></noscript>
+
+    <div class="instrument">
+      <div class="wheel" id="character-wheel" role="radiogroup" aria-label="Personagens" aria-describedby="wheel-help">
+        <svg class="wheel-art" viewBox="-380 -380 760 760" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="upper-inscription" d="M -135,0 A 135,135 0 0 1 135,0"/>
+            <path id="lower-inscription" d="M -135,0 A 135,135 0 0 0 135,0"/>
+            <pattern id="engraving" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(31)">
+              <path d="M 0,0 V 5" class="hatching"/>
+            </pattern>
+          </defs>
+
+          <g class="marginalia" fill="none">
+            <path d="M-343 -230l34 1 30 17 30-1m-94-17-7-7m15 21 16 1 17 11m28-46 15 2 11 13m-84 50 14 2 9 6
+              M266 -234l23-14 35-3 16-11m-45 24 24-2 15-9m-45 25 20 0 8-5
+              M-341 164l35 5 29-8 21 12m-91 2 26 7 12-2m19 59 19-9 13-2
+              M236 238l24 21 21-2 35 13 28-3m-49 14 17 0 16 5m-32-158 15 5 36-9m-6-10 12 8-11 9"/>
+            <path d="M-362 -7h30m-15-6v12M332 -7h30m-15-6v12M-7 326v33m-7-8h14M-7-349v17"/>
+            <path d="M-312-139l4 5-2 6 6-3 4 8m-25 12 4 2 3-6 6 9 7-5m616 10 4-9 7 12 4-10 5 8m-16 11 15-2
+              M-298 260l4 7 9-3 2 8 4-5 9 6m518-40 4 6 7-8 2 11 9-4"/>
+            <path class="manuscript" d="M-323-258q4-18 11-20 3 2-2 10l-5 7q7-6 12-6 2 0 0 3t6 0q3-1 5-6m-35 15q26-1 39-8
+              M299 197q2-15 8-18 4 1 0 7l-8 11q10-6 15-6t0 4q8-3 14-3m-39 10q21-1 41-8"/>
+          </g>
+
+          <circle r="323" class="plate"/>
+          <circle r="323" fill="url(#engraving)" class="plate-texture"/>
+          <g class="wheel-rim" fill="none">
+            <circle r="324"/><circle r="319"/><circle r="311" stroke-dasharray="1 5" pathLength="378"/>
+            <circle r="300"/><circle r="296"/><circle r="202"/><circle r="194"/>
+            <path d="M -296,0 A 296,296 0 0 1 296,0 M 296,0 A 296,296 0 0 1 -296,0" class="broken-ink"/>
+          </g>
+
+          <g id="wheel-rotor">
+            <g id="wheel-sectors"></g>
+            <path id="wheel-ticks" class="wheel-ticks" fill="none"/>
+          </g>
+
+          <g class="wheel-core" fill="none">
+            <circle r="184"/><circle r="176"/><circle r="163" stroke-dasharray="1 4"/>
+            <circle r="117"/><circle r="108"/><circle r="94" stroke-dasharray="1 4"/>
+            <path d="M0-106 92 53H-92ZM0 106 92-53H-92ZM-105 0 0-105 105 0 0 105ZM0-117V117M-117 0H117"/>
+            <circle r="71"/><circle r="49" class="seal-ring"/><circle r="38" class="seal-ring"/>
+            <path d="M-30 24 0-32 30 24M-18 8H18M0-49V-32M0 28V49M-48 0H-36M36 0H48" class="core-sigil"/>
+            <circle r="5" class="core-dot"/>
+            <text class="inscription"><textPath href="#upper-inscription" startOffset="50%" text-anchor="middle">AS TORRES DE ANTAROTH</textPath></text>
+            <text class="inscription"><textPath href="#lower-inscription" startOffset="50%" text-anchor="middle">FICHAS DA CAMPANHA</textPath></text>
+            <path class="core-sigil" d="M-184 0l10-6 10 6-10 6ZM184 0l-10-6-10 6 10 6Z"/>
+          </g>
+
+          <g class="notch" fill="none">
+            <path d="M-83-327h62l9-9m95 9H21l-9-9M-83-327l-6-4m172 4 6-4"/>
+            <path d="M-9-322 0-308 9-322Z" class="notch-fill"/>
+            <path d="M0-352 5-345 0-338-5-345Z"/>
+          </g>
+        </svg>
+        <div id="wheel-labels" class="wheel-labels"></div>
+      </div>
+      <p class="wheel-help" id="wheel-help">Arraste a roda ou use as setas do teclado.</p>
+    </div>
+
+    <section class="selected-character" id="selected-character" aria-labelledby="character-name" hidden>
+      <div class="selection-rule" aria-hidden="true"><span></span></div>
+      <p class="eyebrow">Personagem selecionado</p>
+      <h2 id="character-name"></h2>
+      <p class="character-class" id="character-class"></p>
+      <div class="character-emblem" aria-hidden="true">
+        <span class="character-symbol"><span></span></span>
+      </div>
+      <button class="sheet-trigger" id="open-sheet" type="button" aria-haspopup="dialog">
+        Abrir ficha <span aria-hidden="true">↗</span>
+      </button>
+    </section>
+  </main>
+
+  <footer class="utility shell">
+    <label class="motion-option"><input type="checkbox" id="reduce-motion" disabled> Reduzir movimento</label>
+    <p class="sr-only" role="status" id="settings-status"></p>
+  </footer>
+
+  <dialog class="sheet-dialog" id="sheet-dialog" aria-labelledby="sheet-name">
+    <form method="dialog">
+      <button class="dialog-close" type="submit" aria-label="Fechar ficha" autofocus>×</button>
+    </form>
+    <p class="eyebrow">Ficha de personagem</p>
+    <h2 id="sheet-name"></h2>
+    <p>A ficha deste personagem ainda não está disponível.</p>
+  </dialog>
+</body>
+</html>

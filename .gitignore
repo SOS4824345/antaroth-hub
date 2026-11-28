@@ -1,0 +1,13 @@
+# Dados privados devem ficar fora do checkout. Estas regras evitam inclusões acidentais.
+/private/
+/backups/
+/imports/
+/data/local/
+*.backup.json
+*.backup.html
+.env
+.env.*
+
+# Cache de execução dos testes Python e metadados locais do Supabase CLI.
+__pycache__/
+/supabase/.temp/
