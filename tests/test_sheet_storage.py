@@ -349,6 +349,26 @@ class SheetStorageTest(unittest.TestCase):
           check((await sheets.loadSheet('eblis')).revision === 4, 'A cópia original permanece independente');
         """)
 
+    def test_sync_conflict_tracks_new_remote_revisions(self):
+        self.evaluate("""
+          const {createEblisSyncStore} = await import('./js/eblis-sync-store.js');
+          const sync = createEblisSyncStore('http://fixture.invalid', '00000000-0000-4000-8000-000000000002');
+          const snapshot = (revision, notes) => ({revision, data: {eblisVersion: 1, notes}});
+          const base = await sync.attach(snapshot(1, 'Base compartilhada'));
+          const local = await sync.save({eblisVersion: 1, notes: 'Alteração local'}, base.revision);
+          const operation = await sync.prepare();
+          const firstRemote = snapshot(2, 'Primeira revisão remota');
+          await sync.block(operation, {remote: firstRemote});
+
+          const latest = await sync.observe(snapshot(3, 'Terceira revisão remota'));
+          check(latest.conflict.revision === 3, 'Comparação acompanhou a revisão remota mais nova');
+          check(latest.base.revision === 1, 'Base original foi preservada');
+          check(latest.queue[0].id === operation.id && latest.record.data.notes === 'Alteração local',
+            'Envio pendente e cópia local foram preservados');
+          check((await sync.observe(firstRemote)).conflict.revision === 3, 'Leitura atrasada não recua a comparação');
+          await rejects(() => sync.resolve(firstRemote, local.revision, true), 'CONFLICT');
+        """)
+
     def test_upgrade_blocked_by_an_old_tab(self):
         self.seed_version_one()
         self.page.evaluate("""async () => {

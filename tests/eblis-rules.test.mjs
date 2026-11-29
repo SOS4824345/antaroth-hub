@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newSheet, derived, updateLife, advanceDeath, castOutcome, remaining, skills, progression, setDogmaKnown, recordDogmaUse } from '../js/eblis-rules.js';
+import { normalizeEblis } from '../js/eblis-import.js';
 
 test('progressão do Mártir e 24 perícias', () => {
   assert.equal(skills.length, 24);
@@ -122,4 +123,43 @@ test('edições devem resolver ou preservar os excessos, sem criar outros', asyn
   assert.equal(inventoryExpansion(moved, inventoryState({
     ...sheet, entries: [...movedEntries, { category: 'rune', inBag: true }],
   })), 'bag');
+});
+
+test('Consumir Arcano segue os três graus e preserva os registros', async () => {
+  const { inventoryState } = await import('../js/eblis-rules.js');
+  const sheet = newSheet();
+  sheet.entries = [
+    { category: 'magic', quantity: 0, consumed: true },
+    { category: 'rune', inBag: true, quantity: 2, consumed: true, maxUses: 3, remainingUses: 1 },
+    { category: 'magic', consumed: true, maxUses: 2, spaces: 2 },
+    { category: 'magic', consumed: true, maxUses: 1 },
+  ];
+  const original = structuredClone(sheet.entries);
+  for (const [level, limit] of [[5, 0], [6, 1], [7, 1], [8, 2], [10, 2], [11, 3], [15, 3]]) {
+    sheet.resources.level = level;
+    const stock = inventoryState(sheet);
+    assert.equal(stock.arcana.used, limit);
+    assert.equal(stock.items[0].arcana, 0);
+    assert.equal(stock.items[1].bag, limit > 0 ? 1 : 2);
+    assert.equal(stock.items[1].maxUses, limit > 0 ? 4 : 3);
+  }
+  assert.deepEqual(sheet.entries, original);
+});
+
+test('conversão legada preserva identificadores, marcações da runa e ajustes da ficha', () => {
+  const old = {
+    nivel: 6, maxVida: 47, deslocamento: 11,
+    runas: [{ id: 'runa-ficticia', nome: 'Runa fictícia', inBag: true, consumed: true }],
+    habilidades: [{ id: 'concessao', nome: 'Concessão fictícia', desc: 'Descrição personalizada' }],
+  };
+  const sheet = normalizeEblis(old);
+  assert.equal(sheet.entries[0].id, 'runa-ficticia');
+  assert.equal(sheet.entries[0].inBag, true);
+  assert.equal(sheet.entries[0].consumed, true);
+  assert.equal(sheet.entries[0].remainingUses, null);
+  assert.equal(sheet.entries[1].id, 'concessao');
+  assert.equal(sheet.entries[1].description, 'Descrição personalizada');
+  assert.equal(derived(sheet).lifeMax, 47);
+  assert.equal(derived(sheet).speed, 11);
+  assert.deepEqual(sheet.legacy, old);
 });

@@ -76,6 +76,7 @@ class Fixture:
         state = self.cleanup.enter_context(TemporaryDirectory(prefix="antaroth-native-"))
         self.state = Path(state)
         self.cluster = self.state / "db"
+        self.data_unavailable = self.state / "data-unavailable"
         self.socket = self.state / "socket"
         self.socket.mkdir(mode=0o700)
         self.ports = free_ports("gateway", "auth", "data", "postgres")
@@ -148,7 +149,8 @@ class Fixture:
         self.process("gateway", [sys.executable, ROOT / "tests" / "supabase_fixture_gateway.py",
                                  "--port", str(self.ports["gateway"]),
                                  "--auth", str(self.ports["auth"]),
-                                 "--data", str(self.ports["data"])])
+                                 "--data", str(self.ports["data"]),
+                                 "--data-unavailable", self.data_unavailable])
         wait_for(lambda: self.api("/auth/v1/health")[0] == 200)
         wait_for(lambda: self.api("/rest/v1/antaroth_sheets", token=self.anon)[0] == 401)
         return self

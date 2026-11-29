@@ -41,6 +41,10 @@ function legacyEntries(sheet, raw) {
         category === 'ability' && title.includes('afinidade') ? 'affinity' : category;
       sheet.entries.push({
         category: inferred, name, description,
+        ...((typeof record.id === 'string' || Number.isSafeInteger(record.id)) && { id: record.id }),
+        ...(inferred === 'rune' && typeof record.inBag === 'boolean' && { inBag: record.inBag }),
+        ...((inferred === 'rune' || inferred === 'magic') &&
+          typeof record.consumed === 'boolean' && { consumed: record.consumed }),
         maxUses: integer(record.maxUses ?? record.usosMaximos ?? record.usos) ?? maxUsesFrom(description),
         remainingUses: integer(record.remainingUses ?? record.usosRestantes),
         quantity: integer(record.quantity ?? record.quantidade),

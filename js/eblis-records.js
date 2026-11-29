@@ -181,7 +181,7 @@ export function setupRecords(read, commit) {
       }
 
       if (isMagicalItem(entry)) {
-        if (current.consumed > 0 || entry.consumed) {
+        if ((current.consumed > 0 && placement.quantity > 0) || entry.consumed) {
           actions.append(button(entry.consumed ? 'Desfazer Consumir Arcano' : 'Consumir Arcano', () => {
             placementChange(index, { consumed: !entry.consumed });
           }));

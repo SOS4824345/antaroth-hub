@@ -3,6 +3,7 @@ import argparse
 from contextlib import closing
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 
 class Gateway(BaseHTTPRequestHandler):
@@ -23,6 +24,9 @@ class Gateway(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def proxy(self):
+        if self.path.startswith("/rest/v1/") and self.server.data_unavailable.is_file():
+            self.respond(503, b'{"message":"Fixture service unavailable"}')
+            return
         for prefix, port in (("/auth/v1", self.server.auth), ("/rest/v1", self.server.data)):
             if self.path.startswith(prefix + "/"):
                 break
@@ -55,8 +59,10 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--auth", type=int, required=True)
     parser.add_argument("--data", type=int, required=True)
+    parser.add_argument("--data-unavailable", type=Path, required=True)
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), Gateway) as server:
         server.auth = args.auth
         server.data = args.data
+        server.data_unavailable = args.data_unavailable
         server.serve_forever()

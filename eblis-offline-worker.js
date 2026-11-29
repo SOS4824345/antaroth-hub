@@ -1,7 +1,7 @@
 // Somente arquivos públicos desta versão. A fila e os dados privados ficam no IndexedDB.
 const root = self.registration.scope;
 const prefix = 'antaroth-eblis:' + root;
-const cacheName = prefix + ':3';
+const cacheName = prefix + ':4';
 const paths = [
   '', 'index.html', 'fichas/eblis.html',
   'css/eblis.css', 'css/themes.css', 'css/character-symbol.css', 'css/hub.css',

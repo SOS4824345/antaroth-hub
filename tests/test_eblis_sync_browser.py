@@ -5,6 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import tempfile
@@ -50,14 +51,32 @@ class EblisSyncBrowserTest(unittest.TestCase):
                 thread = threading.Thread(target=server.serve_forever, daemon=True)
                 thread.start()
                 try:
-                    self.exercise(fixture, password, server)
+                    self.exercise(fixture, password, server, site)
                 finally:
                     server.shutdown()
                     thread.join()
 
-    def exercise(self, fixture, password, server):
+    def exercise(self, fixture, password, server, site):
         hub = f"http://127.0.0.1:{server.server_port}/antaroth/"
         url = hub + "fichas/eblis.html#arquivo"
+        customized = {
+            "overrides": {"defense": 19},
+            "entries": [{
+                "id": "habilidade-ficticia",
+                "category": "ability",
+                "name": "Habilidade de teste",
+                "description": "Descrição personalizada e fictícia.",
+            }],
+            "excecaoFicticia": {"concedida": True, "nota": "Campo desconhecido da ficha"},
+        }
+
+        def check_customization(document):
+            for key, value in customized.items():
+                self.assertEqual(document[key], value)
+
+        def document_on_cloud():
+            return json.loads(fixture.sql("select document from public.antaroth_sheets where character_id='eblis';"))
+
         def note_on_cloud():
             return fixture.sql("select document ->> 'notes' from public.antaroth_sheets where character_id='eblis';")
 
@@ -106,13 +125,11 @@ class EblisSyncBrowserTest(unittest.TestCase):
             desktop.get_by_role("radio", name="Eblis", exact=True).click()
             desktop.get_by_role("button", name="Abrir ficha de Eblis").click()
             expect(desktop.locator("#eblis-access")).to_be_visible()
-            desktop.evaluate("""async () => {
+            desktop.evaluate("""async customized => {
                 const {saveSheet} = await import('../js/sheets.js');
                 const {newSheet} = await import('../js/eblis-rules.js');
-                const legacy = newSheet();
-                legacy.notes = 'Origem sintética local';
-                await saveSheet('eblis', legacy, 0);
-            }""")
+                await saveSheet('eblis', {...newSheet(), ...customized, notes: 'Origem sintética local'}, 0);
+            }""", customized)
             login(desktop, secrets.token_urlsafe(24), 400)
             expect(desktop.locator("#sync-password")).to_be_visible()
 
@@ -141,6 +158,7 @@ class EblisSyncBrowserTest(unittest.TestCase):
             desktop.locator("#sync-keep-local").click()
             state(desktop, "Salvo na nuvem")
             self.assertEqual(note_on_cloud(), "Origem sintética local")
+            check_customization(document_on_cloud())
 
             mobile.goto(url)
             for width in (320, 360, 390, 430):
@@ -166,6 +184,10 @@ class EblisSyncBrowserTest(unittest.TestCase):
             mobile.locator("#sync-retry").tap()
             state(mobile, "Compare as versões")
             expect(mobile.locator("#notes")).to_have_value("Edição mobile offline")
+            save(desktop, "Segunda revisão desktop concorrente")
+            state(desktop, "Salvo na nuvem")
+            expect(mobile.locator("#sync-remote")).to_have_value(re.compile("Segunda revisão desktop concorrente"), timeout=14000)
+            expect(mobile.locator("#sync-base")).to_have_value(re.compile("Origem sintética local"))
             mobile.locator("#sync-keep-local").tap()
             state(mobile, "Salvo na nuvem")
             self.assertEqual(note_on_cloud(), "Edição mobile offline")
@@ -202,9 +224,9 @@ class EblisSyncBrowserTest(unittest.TestCase):
             save(desktop, "Fila persistente")
             state(desktop, "aguardando sincronização")
             # O modo offline do WebKit Linux impede a própria navegação.
-            # Recusar o HTTP estático testa o fallback real do service worker.
+            # Indisponibilidade estática e da API testa o fallback sem revogar a sessão.
             if engine == "webkit":
-                fixture.sql("update public.antaroth_sheets set access_enabled=false where character_id='eblis';")
+                fixture.data_unavailable.touch()
                 server.unavailable = True
                 a.set_offline(False)
             desktop.reload(wait_until="domcontentloaded")
@@ -214,20 +236,33 @@ class EblisSyncBrowserTest(unittest.TestCase):
             open_sync(desktop)
             json_export = json.loads(check_backup(desktop, "json"))
             self.assertIn("Fila persistente", json.dumps(json_export))
+            check_customization(json_export["data"])
             html_export = check_backup(desktop, "html")
             self.assertIn("Fila persistente", html_export)
+            embedded = re.search(r'<script\b[^>]*\bid="embedded-data"[^>]*>(.*?)</script>', html_export, re.S)
+            self.assertIsNotNone(embedded)
+            check_customization(json.loads(embedded.group(1))["data"])
             self.assertNotIn('id="eblis-sync"', html_export)
             self.assertNotIn('id="eblis-access"', html_export)
             self.assertNotIn(fixture.anon, html_export)
             self.assertNotIn(password, html_export)
             self.assertFalse(password in json.dumps(a.storage_state()))
 
+            published_page = site / "fichas" / "eblis.html"
+            published_page.write_text(published_page.read_text().replace(
+                "</head>", '<meta name="audit-test-build" content="updated"></head>'))
             if engine == "webkit":
                 server.unavailable = False
-                fixture.sql("update public.antaroth_sheets set access_enabled=true where character_id='eblis';")
+                fixture.data_unavailable.unlink()
             a.set_offline(False)
             state(desktop, "Salvo na nuvem")
             self.assertEqual(note_on_cloud(), "Fila persistente")
+            desktop.reload(wait_until="domcontentloaded")
+            expect(desktop.locator('meta[name="audit-test-build"]')).to_have_attribute("content", "updated")
+            expect(desktop.locator("#notes")).to_have_value("Fila persistente")
+            state(desktop, "Salvo na nuvem")
+            check_customization(document_on_cloud())
+            open_sync(desktop)
 
             desktop.locator("#sync-history-panel summary").click()
             expect(desktop.locator("#sync-history option[value='1']")).to_have_count(1)
@@ -283,6 +318,7 @@ class EblisSyncBrowserTest(unittest.TestCase):
             expect(desktop.locator("#notes")).to_have_value("Fila persistente")
             state(desktop, "Salvo na nuvem")
             self.assertEqual(note_on_cloud(), "Fila persistente")
+            check_customization(document_on_cloud())
             browser.close()
 
 

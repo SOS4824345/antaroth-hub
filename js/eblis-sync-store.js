@@ -101,6 +101,11 @@ export function createEblisSyncStore(project, accountId) {
       const cloud = { ...remote, data: remote.data === null ? null : canonical(remote.data) };
       return runTransaction([workspace, history], 'readwrite', async transaction => {
         const state = await get(transaction);
+        if (state?.conflict && cloud.revision > state.conflict.revision) {
+          // Renova a comparação sem rebasear a edição nem mexer no envio pendente.
+          state.conflict = cloud;
+          await put(transaction, state);
+        }
         if (!state || state.queue.length || cloud.revision <= state.base.revision) return state;
         state.base = cloud;
         if (!same(state.record?.data ?? null, cloud.data)) await append(transaction, state, cloud.data, 'sync');

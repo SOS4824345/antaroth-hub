@@ -275,7 +275,8 @@ class EblisTest(unittest.TestCase):
             {id:'bundle', category:'rune', quantity:2, inBag:true, maxUses:3, remainingUses:2, description:'Texto fictício'},
             {id:'spell', category:'magic', maxUses:1},
             {id:'weapon', category:'weapon'},
-            {id:'gift', category:'ability', name:'Habilidade fictícia', description:'Descrição personalizada'}
+            {id:'gift', category:'ability', name:'Habilidade fictícia', description:'Descrição personalizada'},
+            {id:'missing', category:'magic', quantity:0, name:'Magia não portada'}
           ];
           return await saveSheet('eblis', sheet, 0);
         }""")
@@ -304,6 +305,9 @@ class EblisTest(unittest.TestCase):
             expect(self.page.locator("#inventory-status")).to_contain_text(f"{6 + excess} de 6")
             self.assertEqual(rune.count(), 1)
         self.enter("#level", 6)
+        missing = self.page.locator('[data-key="record-5"]')
+        missing.locator(":scope > summary").click()
+        expect(missing.get_by_role("button", name="Consumir Arcano")).to_have_count(0)
         spell = self.page.locator('[data-key="record-2"]')
         spell.locator(":scope > summary").click()
         spell.get_by_role("button", name="Consumir Arcano").click()

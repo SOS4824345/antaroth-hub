@@ -217,7 +217,8 @@ export function setupCombat(read, commit) {
     }
     find('dodge-rule').value = sheet.dodgeRule;
     lifeHistory(sheet);
-    find('reaction-note').textContent = 'Reações: uma por turno. Declare antes da rolagem do agressor, contra ataques não mágicos.' +
+    find('reaction-note').textContent = 'Sem Bloqueio, o ataque precisa superar a Defesa ou a Esquiva aplicada. ' +
+      'Reações: uma por turno. Declare antes da rolagem do agressor, contra ataques não mágicos.' +
       (current.hunger ? ' Esquiva indisponível enquanto Fome estiver ativa.' : !current.canDodge ? ' Esquiva exige proficiência em Reflexos.' : '') +
       (current.block == null ? ' Bloqueio exige proficiência em Tenacidade.' : ' Bloquear confirma o acerto e reduz o dano.');
     const dying = current.dying && sheet.resources.level >= 2;

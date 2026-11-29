@@ -1,4 +1,4 @@
-import { categories, derived, dogmas, inventoryState, maximumUses, progression, progressionAt, recordDogmaUse, remaining, setDogmaKnown, updateLife } from './eblis-rules.js';
+import { canUseDogma, categories, dogmas, inventoryState, maximumUses, progression, progressionAt, recordDogmaUse, recordHeterodoxUse, recordLongRest, remaining, setDogmaKnown, updateLife } from './eblis-rules.js';
 import { button, display, el, find, inputField, numberOf, option, replaceContents, showMessage } from './eblis-dom.js';
 
 export function setupLiturgy(read, commit) {
@@ -21,14 +21,7 @@ export function setupLiturgy(read, commit) {
   }
 
   find('long-rest').addEventListener('click', () => {
-    commit(sheet => {
-      for (const [id, entry] of Object.entries(sheet.dogmas)) {
-        if (id !== 'flagelo' && entry?.known && maximumUses(sheet, id) !== null) entry.spent = 0;
-      }
-      sheet.rites.heterodox = 0;
-      sheet.rites.transmit = false;
-      sheet.death.painShellUsed = false;
-    });
+    commit(recordLongRest);
     showMessage('liturgy-feedback', 'Descanso registrado. Os saldos com recarga de descanso foram repostos. Usos de runas, magias e Flagelo ficaram como estavam.');
   });
 
@@ -75,16 +68,8 @@ export function setupLiturgy(read, commit) {
     const controls = el('div', null, 'actions');
     const action = rule.persistent ? 'Registrar uso e ativar' : id === 'sermao' ? 'Registrar uso e reduzir 1 Corrupção' :
       id === 'culpa' ? 'Registrar prece e reduzir 1 Corrupção' : id === 'martir' ? 'Registrar dado obtido' : 'Registrar uso';
-    const use = button(action, () => commit(current => {
-      const used = recordDogmaUse(current, id);
-      if (used && ['sermao', 'culpa'].includes(id)) {
-        current.resources.corruption = Math.max(0, current.resources.corruption - 1);
-      }
-      return used;
-    }), id + '-use');
-    use.disabled = !eligible || (maximum !== null && (balance === null || balance === 0)) ||
-      (rule.persistent && entry.active) || (id === 'fome' && !entry.active) ||
-      (id === 'culpa' && sheet.resources.corruption < derived(sheet).corruptionMax / 2);
+    const use = button(action, () => commit(current => recordDogmaUse(current, id)), id + '-use');
+    use.disabled = !canUseDogma(sheet, id);
     controls.append(use);
 
     if (id === 'fome') {
@@ -104,16 +89,25 @@ export function setupLiturgy(read, commit) {
         maintain.disabled = !eligible;
         controls.append(maintain);
       }
-      if (id === 'dor') controls.append(button('Aplicar 1d4 de dano em si', () => commit(current => {
-        if (current.resources.life == null) return false;
-        const damage = Math.floor(Math.random() * 4) + 1;
-        updateLife(current, Math.max(0, current.resources.life - damage));
-        showMessage('skill-result', 'Dogma da Dor · dano aplicado: ' + damage + '.');
-      }), id + '-damage'));
-      if (id === 'ansiedade') controls.append(button('Aplicar +1 Corrupção', () => commit(current => {
-        current.resources.corruption += 1;
-      }), id + '-corruption'));
-      controls.append(button('Encerrar efeito', () => commit(current => {
+      if (id === 'dor') {
+        const damageButton = button('Aplicar 1d4 de dano em si', () => commit(current => {
+          if (current.resources.life == null) return false;
+          const damage = Math.floor(Math.random() * 4) + 1;
+          updateLife(current, Math.max(0, current.resources.life - damage));
+          showMessage('liturgy-feedback', 'Dogma da Dor · dano aplicado: ' + damage + '.');
+        }), id + '-damage');
+        damageButton.disabled = !eligible;
+        controls.append(damageButton);
+      }
+      if (id === 'ansiedade') {
+        const corruptionButton = button('Aplicar +1 Corrupção', () => commit(current => {
+          current.resources.corruption += 1;
+        }), id + '-corruption');
+        corruptionButton.disabled = !eligible;
+        controls.append(corruptionButton);
+      }
+      const stopLabel = id === 'odio' ? 'Registrar fim após teste de Poder' : 'Encerrar efeito';
+      controls.append(button(stopLabel, () => commit(current => {
         current.dogmas[id].active = false;
         current.dogmas[id].maintenance = 0;
       }), id + '-stop'));
@@ -156,19 +150,28 @@ export function setupLiturgy(read, commit) {
       select.append(option('', 'Selecione'), ...eligible.map(([id, rule]) => option(id, rule.name)));
       const used = sheet.rites.heterodox ?? 0;
       const limit = level >= 9 ? 2 : 1;
-      const action = button('Registrar Heterodoxo (+1 Corrupção)', () => {
-        if (!select.value) return;
+      const reference = el('p', null, 'note');
+      reference.hidden = true;
+      select.addEventListener('change', () => {
         const rule = dogmas[select.value];
-        commit(current => {
-          current.rites.heterodox = used + 1;
-          current.rites.lastHeterodox = select.value;
-          current.resources.corruption += 1;
-        });
-        showMessage('skill-result', 'Heterodoxo · ' + rule.name + '. ' + rule.effect);
+        reference.hidden = !rule;
+        reference.textContent = rule
+          ? 'Nível ' + rule.level + '. ' + rule.rule + ' ' + rule.effect + (rule.duration ? ' ' + rule.duration : '')
+          : '';
+      });
+      const action = button('Registrar Heterodoxo (+1 Corrupção)', () => {
+        const id = select.value;
+        if (!id) return;
+        const rule = dogmas[id];
+        if (!commit(current => recordHeterodoxUse(current, id))) {
+          showMessage('liturgy-feedback', 'Confira o nível, a condição e os usos disponíveis antes de registrar Heterodoxo.');
+          return;
+        }
+        showMessage('liturgy-feedback', 'Heterodoxo · ' + rule.name + '. ' + rule.effect);
       }, 'heterodox');
       action.disabled = used >= limit || !eligible.length;
       label.append(select);
-      line.append(el('p', 'Heterodoxo · ' + used + '/' + limit + ' usos registrados.', 'note'), label, action);
+      line.append(el('p', 'Heterodoxo · ' + used + '/' + limit + ' usos registrados.', 'note'), label, reference, action);
       controls.push(line);
     }
 
