@@ -1,37 +1,43 @@
 import { createEblisSyncStore } from './eblis-sync-store.js';
-import { createEblisSyncSession } from './eblis-sync-session.js';
+import { createCharacterSyncSession } from './eblis-sync-session.js';
 
-const ticketKey = 'antaroth.eblis.workspace';
-const logoutKey = 'antaroth.eblis.logout';
 const selector = name => document.getElementById('sync-' + name);
 const show = (name, visible) => { selector(name).hidden = !visible; };
 const describe = data => data === null ? 'Ficha vazia.' : JSON.stringify(data, null, 2);
 
-function signOutStamp() {
-  return localStorage.getItem(logoutKey) ?? '';
+export function createEblisPilot(cloud, options) {
+  return createCharacterPilot(cloud, { ...options, passwordPrompt: 'Entre com a senha do Eblis.' }, 'eblis', createEblisSyncStore);
 }
 
-function readTicket(project) {
-  try {
-    const ticket = JSON.parse(localStorage.getItem(ticketKey));
-    return ticket?.project === project && ticket.stamp === signOutStamp() ? ticket.accountId : null;
-  } catch {
-    return null;
+export function createCharacterPilot(cloud, {
+  local, readLocal, replace, report, passwordPrompt = 'Entre com a senha da personagem.',
+}, characterId, createStore) {
+  const ticketKey = 'antaroth.' + characterId + '.workspace';
+  const logoutKey = 'antaroth.' + characterId + '.logout';
+  const gate = document.getElementById(characterId + '-access');
+  const panel = document.getElementById(characterId + '-sync');
+  function signOutStamp() {
+    return localStorage.getItem(logoutKey) ?? '';
   }
-}
 
-function remember(project, accountId) {
-  try {
-    if (accountId) localStorage.setItem(ticketKey, JSON.stringify({ project, accountId, stamp: signOutStamp() }));
-    else localStorage.removeItem(ticketKey);
-  } catch {
-    // A fila persiste mesmo quando o navegador impede lembrar a cópia vinculada.
+  function readTicket(project) {
+    try {
+      const ticket = JSON.parse(localStorage.getItem(ticketKey));
+      return ticket?.project === project && ticket.stamp === signOutStamp() ? ticket.accountId : null;
+    } catch {
+      return null;
+    }
   }
-}
 
-export function createEblisPilot(cloud, { local, readLocal, replace, report }) {
-  const gate = document.getElementById('eblis-access');
-  const panel = document.getElementById('eblis-sync');
+  function remember(project, accountId) {
+    try {
+      if (accountId) localStorage.setItem(ticketKey, JSON.stringify({ project, accountId, stamp: signOutStamp() }));
+      else localStorage.removeItem(ticketKey);
+    } catch {
+      // A fila persiste mesmo quando o navegador impede lembrar a cópia vinculada.
+    }
+  }
+
   let session;
   let linking;
   let busy = false;
@@ -101,18 +107,18 @@ export function createEblisPilot(cloud, { local, readLocal, replace, report }) {
     session?.stop();
     linking = null;
     compare(null);
-    session = createEblisSyncSession(accountId, cloud, state, {
+    session = createCharacterSyncSession(accountId, cloud, state, {
       onStatus: sessionStatus,
       onChange(record) {
         const field = document.activeElement;
         if (document.querySelector('dialog[open]') ||
-            (field?.matches('input:not([readonly]), textarea:not([readonly]), select') && !field.closest('#eblis-sync'))) {
+            (field?.matches('input:not([readonly]), textarea:not([readonly]), select') && !panel.contains(field))) {
           return false;
         }
         replace(record?.data);
         return true;
       },
-    });
+    }, characterId, createStore);
     refreshControls();
     return state.record;
   }
@@ -120,7 +126,7 @@ export function createEblisPilot(cloud, { local, readLocal, replace, report }) {
   async function restoreVisit() {
     const accountId = readTicket(cloud.project);
     if (!accountId) return { cached: false };
-    const state = await createEblisSyncStore(cloud.project, accountId).load();
+    const state = await createStore(cloud.project, accountId).load();
     return state && readTicket(cloud.project) === accountId
       ? { cached: true, record: start(accountId, state) } : { cached: false };
   }
@@ -141,7 +147,7 @@ export function createEblisPilot(cloud, { local, readLocal, replace, report }) {
   }
 
   async function discover(accountId, generation) {
-    if (!accountId || !cloud.authenticated) throw new Error('Entre com a senha do Eblis.');
+    if (!accountId || !cloud.authenticated) throw new Error(passwordPrompt);
     const remote = await cloud.read(accountId);
     if (generation !== lifecycle) return;
     if (session?.accountId === accountId) {
@@ -151,7 +157,7 @@ export function createEblisPilot(cloud, { local, readLocal, replace, report }) {
       return;
     }
     await local.flush();
-    const store = createEblisSyncStore(cloud.project, accountId);
+    const store = createStore(cloud.project, accountId);
     const [previous, origin] = await Promise.all([store.load(), readLocal()]);
     if (generation !== lifecycle) return;
     if (previous || !origin) {
@@ -187,7 +193,7 @@ export function createEblisPilot(cloud, { local, readLocal, replace, report }) {
         await discover(accountId, generation);
         throw new Error('Uma das cópias mudou. Confira os dados atualizados antes de escolher.');
       }
-      const state = await createEblisSyncStore(cloud.project, accountId)
+      const state = await createStore(cloud.project, accountId)
         .attach(remote, keepLocal ? origin : null, origin.revision);
       if (generation !== lifecycle || local.pending()) return;
       remember(cloud.project, accountId);

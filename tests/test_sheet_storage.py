@@ -72,9 +72,9 @@ class SheetStorageTest(unittest.TestCase):
           await rejects(() => sheets.saveSheet('desconhecido', {}, 0), 'INVALID_CHARACTER');
         """)
         self.page.goto(self.url)
-        self.page.get_by_role("radio", name="Nyara", exact=True).click()
-        self.page.get_by_role("button", name="Abrir ficha de Nyara").click()
-        self.assertTrue(self.page.get_by_role("dialog", name="Nyara").is_visible())
+        self.page.get_by_role("radio", name="Nacht", exact=True).click()
+        self.page.get_by_role("button", name="Abrir ficha de Nacht").click()
+        self.assertTrue(self.page.get_by_role("dialog", name="Nacht").is_visible())
         self.page.reload()
         self.evaluate("""
           check((await sheets.loadSheet('eblis')).data.nota === 'Versão de teste', 'Persistência');

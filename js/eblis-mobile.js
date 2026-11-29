@@ -2,7 +2,7 @@ import { find } from './eblis-dom.js';
 
 export const smallSheet = matchMedia('(max-width: 790px), (max-width: 950px) and (orientation: landscape) and (pointer: coarse)');
 
-const panes = {
+const eblisPanes = {
   combate: ['combate'],
   pericias: ['pericias'],
   registros: ['registros', 'campaign'],
@@ -10,10 +10,9 @@ const panes = {
   arquivo: ['arquivo', 'anotacoes'],
 };
 
-const destination = new Map(Object.entries(panes).flatMap(([pane, ids]) =>
-  ids.map(id => ['#' + id, pane])));
-
-export function setupMobileSheet() {
+export function setupMobileSheet(panes = eblisPanes) {
+  const destination = new Map(Object.entries(panes).flatMap(([pane, ids]) =>
+    ids.map(id => ['#' + id, pane])));
   const nav = find('mobile-nav');
   const root = document.documentElement;
   const pinned = find('combat-pinned');

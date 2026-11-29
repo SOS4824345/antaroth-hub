@@ -3,8 +3,12 @@ import { createSheetAutosave } from './sheet-autosave.js';
 
 const retryable = new Set(['NETWORK', 'SESSION_EXPIRED', 'SESSION_CHANGED', 'RATE_LIMIT']);
 
-export function createEblisSyncSession(accountId, cloud, initial, { onStatus, onChange }) {
-  const store = createEblisSyncStore(cloud.project, accountId);
+export function createEblisSyncSession(accountId, cloud, initial, options) {
+  return createCharacterSyncSession(accountId, cloud, initial, options, 'eblis', createEblisSyncStore);
+}
+
+export function createCharacterSyncSession(accountId, cloud, initial, { onStatus, onChange }, characterId, createStore) {
+  const store = createStore(cloud.project, accountId);
   let current = initial;
   let revision = initial.revision;
   let visiting = true;
@@ -40,7 +44,7 @@ export function createEblisSyncSession(accountId, cloud, initial, { onStatus, on
   }
 
   function newAutosave() {
-    return createSheetAutosave('eblis', {
+    return createSheetAutosave(characterId, {
       revision,
       save: (_id, data, expected) => store.save(data, expected),
       onStatus(status) {

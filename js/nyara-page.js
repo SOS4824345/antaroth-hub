@@ -1,0 +1,285 @@
+import { button, display, el, find, inputField, numberOf, replaceContents, setValue, showMessage } from './eblis-dom.js';
+import { setupMobileSheet } from './eblis-mobile.js';
+import { setupNyaraArchive } from './nyara-archive.js';
+import { assertInventoryChange, attributes, generalStats, metricLabels, normalizeNyara, occupancy, recordLabels, skills, skillState } from './nyara-rules.js';
+
+const root = document.documentElement;
+const panes = {
+  combate: ['combate'], pericias: ['pericias'], registros: ['registros'],
+  habilidades: ['habilidades'], arquivo: ['campaign', 'anotacoes', 'arquivo'],
+};
+const number = (name, min, max) => inputField(name, { type: 'number', min, max });
+const signed = value => value == null ? '—' : (value >= 0 ? '+' : '') + value;
+const shownStats = { defense: 'Defesa', dodge: 'Esquiva', block: 'Bloqueio', bp: 'BP', speed: 'Deslocamento' };
+const countFields = { quantity: 'Quantidade', spaces: 'Espaços por unidade', uses: 'Usos atuais', maximum: 'Usos máximos' };
+
+export function mountNyara(initial, persistence, buildOffline) {
+  let data = normalizeNyara(initial);
+  const bindings = [];
+  const skillViews = new Map();
+  const statViews = new Map();
+  const editor = find('record-editor');
+  let edited;
+  let fields;
+  let unscheduled = false;
+
+  function set(path, value) {
+    const [group, key] = path;
+    if (key === undefined) data[group] = value;
+    else data[group][key] = value;
+    save();
+    metrics();
+  }
+
+  function bind(input, group, key) {
+    const numeric = input.type === 'number';
+    const read = () => key === undefined ? data[group] : data[group][key];
+    bindings.push(() => setValue(input, read()));
+    input.addEventListener('input', () => {
+      if (numeric && !input.validity.valid) return;
+      set([group, key], numeric ? numberOf(input) : input.value);
+    });
+    input.addEventListener('blur', () => setValue(input, read()));
+  }
+
+  for (const key of ['life', 'corruption']) bind(find(key), 'resources', key);
+  for (const key of ['conditions', 'notes']) bind(find(key), key);
+  for (const control of document.querySelectorAll('[data-step]')) {
+    const [metric, delta] = control.dataset.step.split(':');
+    control.addEventListener('click', () => {
+      const current = data.resources[metric];
+      if (current === null) {
+        find(metric).focus();
+        return;
+      }
+      const next = Math.max(0, current + Number(delta));
+      if (Number.isSafeInteger(next)) {
+        set(['resources', metric], next);
+        setValue(find(metric), next);
+      }
+    });
+  }
+
+  for (const key of attributes) {
+    const { label, input } = number(key);
+    bind(input, 'attributes', key);
+    find('attributes').append(label);
+  }
+  const level = number('Nível', 1, 15);
+  bind(level.input, 'resources', 'level');
+  find('combat-settings').append(level.label);
+  for (const [key, label] of Object.entries(metricLabels)) {
+    const field = number(label, ['lifeMax', 'corruptionMax'].includes(key) ? 1 : 0);
+    bind(field.input, 'overrides', key);
+    find('combat-settings').append(field.label);
+  }
+
+  for (const [key, label] of Object.entries(shownStats)) {
+    const cell = el('div');
+    const value = el('dd');
+    cell.append(el('dt', label), value);
+    statViews.set(key, value);
+    find('combat-stats').append(cell);
+  }
+  for (const [id, label, ...choices] of skills) {
+    const row = el('div', null, 'skill');
+    const select = el('select');
+    select.setAttribute('aria-label', 'Atributo de ' + label);
+    select.append(...[...new Set([...choices, ...attributes])].map(key => new Option(key, key)));
+    const trained = el('input');
+    trained.type = 'checkbox';
+    trained.setAttribute('aria-label', 'Proficiência em ' + label);
+    const training = el('label', null, 'training');
+    training.append(trained);
+    const total = el('output');
+    total.setAttribute('aria-label', 'Total de ' + label);
+    row.append(el('span', label), select, training, total);
+    const details = el('details', null, 'skill-adjustment');
+    const summary = el('summary', 'Ajustar ' + label);
+    const advanced = el('div', null, 'fields');
+    const modifier = number('Modificador');
+    const override = number('Valor fixo');
+    advanced.append(modifier.label, override.label);
+    details.append(summary, advanced);
+    find('skills').append(row, details);
+
+    function updateSkill() {
+      data.skills[id] = {
+        ...skillState(data, id, choices[0]), attribute: select.value, trained: trained.checked,
+        modifier: numberOf(modifier.input), override: numberOf(override.input),
+      };
+      save();
+      metrics();
+    }
+    for (const control of [select, trained, modifier.input, override.input]) control.addEventListener('change', updateSkill);
+    bindings.push(() => {
+      const state = skillState(data, id, choices[0]);
+      select.value = state.attribute;
+      trained.checked = state.trained;
+      setValue(modifier.input, state.modifier);
+      setValue(override.input, state.override);
+    });
+    skillViews.set(id, total);
+  }
+
+  function metrics() {
+    const stats = generalStats(data);
+    for (const [key, view] of statViews) {
+      view.textContent = key === 'speed' ? stats.speed + ' m' : display(stats[key]);
+    }
+    for (const [id, view] of skillViews) view.textContent = signed(stats.totals[id]);
+    for (const [vital, maximum] of [['life', stats.lifeMax], ['corruption', stats.corruptionMax]]) {
+      const value = data.resources[vital];
+      find(vital + '-total').textContent = maximum === null ? '' : '/ ' + maximum;
+      find(vital + '-bar').style.width = (value === null || maximum === null ? 0 : Math.min(100, 100 * value / maximum)) + '%';
+    }
+    root.toggleAttribute('data-dying', stats.dying);
+    root.toggleAttribute('data-corrupt', stats.corruptionPeak);
+    showMessage('critical', [stats.dying && 'Morrendo', stats.corruptionPeak && 'Corrupção máxima'].filter(Boolean).join(' · '));
+    const used = occupancy(data.entries);
+    const free = stats.inventory === null ? null : stats.inventory - used;
+    find('inventory-total').textContent = used + ' ocupado(s) · ' +
+      (free === null ? 'capacidade a informar' : free < 0 ? (-free) + ' acima do limite' : free + ' disponível(is)');
+    const first = data.entries.find(entry => entry.kind === 'resource');
+    showMessage('quick-resource', first ? first.name + ' · ' + display(first.uses) + (first.maximum == null ? '' : ' / ' + first.maximum) : '');
+  }
+
+  function recordView(entry) {
+    const article = el('article');
+    const head = el('div', null, 'record-head');
+    const details = el('details');
+    details.dataset.key = entry.id;
+    const name = entry.kind === 'tower' || entry.kind === 'affinity'
+      ? recordLabels[entry.kind] + ' · ' + entry.name : entry.name;
+    const count = entry.maximum != null || entry.uses != null
+      ? ' · ' + display(entry.uses) + (entry.maximum == null ? '' : ' / ' + entry.maximum) + ' usos' : '';
+    details.append(el('summary', name + count), el('p', entry.description || 'Sem descrição registrada.'));
+    if (entry.uses != null && ['ability', 'resource', 'item'].includes(entry.kind)) {
+      const actions = el('div', null, 'actions');
+      for (const [amount, label] of [[-1, 'Gastar 1 uso'], [1, 'Recuperar 1 uso']]) {
+        const next = entry.uses + amount;
+        const control = button(label, () => {
+          entry.uses = next;
+          save();
+          renderRecords();
+          metrics();
+        }, entry.id + ':' + amount);
+        control.disabled = next < 0 || !Number.isSafeInteger(next) || (entry.maximum != null && next > entry.maximum);
+        actions.append(control);
+      }
+      details.append(actions);
+    }
+    const edit = button('Editar', () => editRecord(entry.kind, entry), entry.id);
+    edit.setAttribute('aria-label', 'Editar ' + entry.name);
+    head.append(details, edit);
+    article.append(head);
+    return article;
+  }
+
+  function renderRecords() {
+    for (const [id, groups] of [
+      ['inventory', ['item']], ['class-records', ['ability', 'resource']], ['campaign-records', ['affinity', 'tower']],
+    ]) {
+      const entries = data.entries.filter(entry => groups.includes(entry.kind));
+      replaceContents(find(id), ...(entries.length ? entries.map(recordView) : [el('p', 'Nenhum registro.', 'hint')]));
+    }
+  }
+
+  function editRecord(kind, entry) {
+    edited = entry ?? { kind, id: crypto.randomUUID() };
+    fields = {};
+    find('editor-title').textContent = (entry ? 'Editar ' : 'Adicionar ') + recordLabels[kind].toLowerCase();
+    const name = inputField('Nome', { value: edited.name });
+    name.input.required = true;
+    const description = inputField('Descrição', { value: edited.description, multiline: true });
+    description.input.rows = 4;
+    fields.name = name.input;
+    fields.description = description.input;
+    find('record-fields').replaceChildren(name.label, description.label);
+    for (const key of Object.keys(countFields)) {
+      if (['quantity', 'spaces'].includes(key) ? kind !== 'item' : !['item', 'ability', 'resource'].includes(kind)) continue;
+      const field = number(countFields[key], key === 'quantity' ? 1 : 0);
+      fields[key] = field.input;
+      setValue(field.input, edited[key]);
+      find('record-fields').append(field.label);
+    }
+    showMessage('record-feedback', '');
+    find('remove-record').hidden = !entry;
+    editor.showModal();
+  }
+
+  for (const control of document.querySelectorAll('[data-add]')) {
+    control.addEventListener('click', () => editRecord(control.dataset.add));
+  }
+  find('record-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const entry = { ...edited };
+    for (const [key, input] of Object.entries(fields)) {
+      entry[key] = input.type === 'number' ? numberOf(input) : input.value.trim();
+    }
+    const entries = data.entries.some(item => item.id === entry.id)
+      ? data.entries.map(item => item.id === entry.id ? entry : item) : [...data.entries, entry];
+    try {
+      normalizeNyara({ ...data, entries });
+      assertInventoryChange(data.entries, entries, generalStats(data).inventory);
+      data.entries = entries;
+      editor.close();
+      save();
+      renderRecords();
+      metrics();
+    } catch (error) { showMessage('record-feedback', error.message); }
+  });
+  find('cancel-record').addEventListener('click', () => editor.close());
+  find('remove-record').addEventListener('click', () => {
+    if (!confirm('Excluir este registro da ficha?')) return;
+    data.entries = data.entries.filter(entry => entry.id !== edited.id);
+    editor.close();
+    save();
+    renderRecords();
+    metrics();
+  });
+
+  function save() {
+    try {
+      persistence.schedule(normalizeNyara(data));
+      unscheduled = false;
+    } catch (error) {
+      unscheduled = true;
+      report({ state: 'error', message: error.message });
+    }
+  }
+
+  function replace(next) {
+    const clean = normalizeNyara(next);
+    if (editor.open) editor.close();
+    data = clean;
+    unscheduled = false;
+    for (const update of bindings) update();
+    renderRecords();
+    metrics();
+    refreshHistory();
+  }
+
+  function report(status) {
+    find('save-status').textContent = status.message;
+    find('mobile-live-status').textContent = status.message;
+    if (status.state === 'conflict') find('load-latest').hidden = false;
+    if (['saved', 'cloud', 'queued'].includes(status.state)) {
+      find('load-latest').hidden = true;
+      refreshHistory();
+    }
+  }
+  const refreshHistory = setupNyaraArchive(persistence, () => data, replace, buildOffline);
+  report.replaceSheet = replace;
+  setupMobileSheet(panes);
+  replace(data);
+  window.addEventListener('beforeunload', event => {
+    if (!persistence.pending() && !unscheduled) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) Promise.resolve().then(() => persistence.flush()).catch(() => {});
+  });
+  return report;
+}

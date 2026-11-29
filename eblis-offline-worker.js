@@ -1,7 +1,7 @@
 // Somente arquivos públicos desta versão. A fila e os dados privados ficam no IndexedDB.
 const root = self.registration.scope;
 const prefix = 'antaroth-eblis:' + root;
-const cacheName = prefix + ':4';
+const cacheName = prefix + ':5';
 const paths = [
   '', 'index.html', 'fichas/eblis.html',
   'css/eblis.css', 'css/themes.css', 'css/character-symbol.css', 'css/hub.css',
@@ -12,7 +12,9 @@ const paths = [
   'js/eblis-cloud-config.js', 'js/eblis-cloud-api.js', 'js/eblis-sync.js',
   'js/eblis-sync-session.js', 'js/eblis-sync-store.js', 'js/eblis-dom.js', 'js/eblis-import.js',
   'js/eblis-rules.js', 'js/eblis-combat.js', 'js/eblis-liturgy.js', 'js/eblis-records.js',
-  'js/eblis-mobile.js', 'js/sheets.js', 'js/sheet-format.js', 'js/sheet-autosave.js', 'js/storage.js',
+  'fichas/nyara.html', 'css/nyara.css', 'js/nyara-online.js', 'js/nyara-offline.js',
+  'js/nyara-page.js', 'js/nyara-archive.js', 'js/nyara-rules.js', 'js/nyara-cloud-config.js',
+  'js/eblis-mobile.js', 'js/sheet-local-session.js', 'js/sheets.js', 'js/sheet-format.js', 'js/sheet-autosave.js', 'js/storage.js',
 ];
 const assets = new Set(paths.map(path => new URL(path, root).href));
 

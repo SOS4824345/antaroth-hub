@@ -23,7 +23,7 @@ function dataURL(bytes, type = 'text/javascript') {
   return 'data:' + type + ';base64,' + btoa(binary);
 }
 
-async function offlineModules(root) {
+async function offlineModules(root, sources, entry) {
   const files = new Map(await Promise.all(sources.map(async path => [path, await localFile(root, path)])));
   const encoded = new Map();
 
@@ -40,13 +40,19 @@ async function offlineModules(root) {
     encoded.set(path, packaged);
     return packaged;
   }
-  return packageModule('js/eblis-offline.js');
+  return packageModule(entry);
 }
 
-export async function buildOfflineHTML(root, snapshot, reducedMotion) {
+export function buildOfflineHTML(root, snapshot, reducedMotion) {
+  return buildCharacterOfflineHTML(root, snapshot, reducedMotion, {
+    id: 'eblis', sources, stylesheets, entry: 'js/eblis-offline.js',
+  });
+}
+
+export async function buildCharacterOfflineHTML(root, snapshot, reducedMotion, { id, sources, stylesheets, entry: entryPath }) {
   const [template, entry, styles, embeddedAssets, fontLicense] = await Promise.all([
-    localFile(root, 'fichas/eblis.html'),
-    offlineModules(root),
+    localFile(root, 'fichas/' + id + '.html'),
+    offlineModules(root, sources, entryPath),
     Promise.all(stylesheets.map(path => localFile(root, path))),
     Promise.all(Object.entries(assets).map(async ([key, [path, mime]]) =>
       [key, dataURL(new Uint8Array(await localFile(root, path, 'arrayBuffer')), mime)])),
@@ -62,8 +68,8 @@ export async function buildOfflineHTML(root, snapshot, reducedMotion) {
   document.head.append(style);
   document.head.append(document.createComment('\n' + fontLicense.replaceAll('-->', '-- >') + '\n'));
   document.querySelector('[data-hub-link]')?.remove();
-  document.querySelector('#eblis-sync')?.remove();
-  document.querySelector('#eblis-access')?.remove();
+  document.querySelector('#' + id + '-sync')?.remove();
+  document.querySelector('#' + id + '-access')?.remove();
   const script = document.querySelector('script[type="module"]');
   script.src = entry;
   const data = document.createElement('script');

@@ -38,6 +38,16 @@
 
 Consulte a [arquitetura e o roteiro de validação](docs/arquitetura-sincronizacao.md).
 
+## Etapa 5 · Ficha individual da Nyara
+
+- [x] Integrar à roda e implementar a ficha mobile-first com selo e paleta jade.
+- [x] Reutilizar IndexedDB, histórico, importação e exportação. Preparar o cliente por senha e o validador de sincronização.
+- [ ] Confirmar com Alice a classe e a progressão para implementar as automações específicas.
+- [x] Aplicar a migração da Nyara no projeto oficial e habilitar o cliente de sincronização.
+- [ ] Cadastrar e vincular a conta da jogadora e validar a primeira entrada no site oficial.
+
+Consulte as [regras e a ativação da Nyara](docs/nyara-regras.md).
+
 ## Etapas futuras
 
 - [ ] Definir e implementar as fichas dos demais personagens sob solicitações próprias.

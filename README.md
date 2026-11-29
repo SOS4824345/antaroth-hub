@@ -1,6 +1,6 @@
 # As Torres de Antaroth
 
-Uma roda interativa para selecionar os seis personagens da campanha de RPG mestrada por Alice. A ficha individual do Eblis está disponível. Os demais personagens abrem seus registros reservados.
+Uma roda interativa para selecionar os seis personagens da campanha de RPG mestrada por Alice. Eblis e Nyara têm fichas individuais. Os outros quatro personagens abrem seus registros reservados.
 
 ## Executar localmente
 
@@ -23,7 +23,7 @@ O hub usa HTML, CSS e módulos JavaScript nativos. Caminhos relativos e `.nojeky
 
 ## Arquitetura e dados
 
-O SVG em [index.html](./index.html) contém a gravação fixa, as inscrições sobre arcos (`textPath`) e a marca de alinhamento. [wheel-art.js](./js/wheel-art.js) constrói os setores e posiciona os nomes a partir do catálogo [data/characters.js](./data/characters.js). [wheel.js](./js/wheel.js) trata Pointer Events, teclado, inércia e alinhamento via `requestAnimationFrame`. Os nomes permanecem legíveis graças a botões HTML sobre o SVG. [characters.js](./js/characters.js) abre a ficha do Eblis ou o registro reservado dos demais personagens.
+O SVG em [index.html](./index.html) contém a gravação fixa, as inscrições sobre arcos (`textPath`) e a marca de alinhamento. [wheel-art.js](./js/wheel-art.js) constrói os setores e posiciona os nomes a partir do catálogo [data/characters.js](./data/characters.js). [wheel.js](./js/wheel.js) trata Pointer Events, teclado, inércia e alinhamento via `requestAnimationFrame`. Os nomes permanecem legíveis graças a botões HTML sobre o SVG. [characters.js](./js/characters.js) abre a ficha correspondente ou o registro reservado do personagem.
 
 Os símbolos e as paletas são a representação visual definitiva dos personagens. Nas fichas HTML, carregue [themes.css](./css/themes.css) e [character-symbol.css](./css/character-symbol.css) com caminhos relativos à página. Aplique a chave `theme` do personagem a um elemento ancestral do símbolo, como no exemplo de Eblis abaixo.
 
@@ -36,7 +36,7 @@ Os símbolos e as paletas são a representação visual definitiva dos personage
 
 ## Armazenamento compartilhado das fichas
 
-Cada ficha usa o ID permanente do catálogo. [sheets.js](./js/sheets.js) oferece as operações de ficha e [sheet-autosave.js](./js/sheet-autosave.js) agrupa as edições automáticas. Esses módulos são usados pela [ficha do Eblis](./fichas/eblis.html) e ficam disponíveis para as futuras fichas.
+Cada ficha usa o ID permanente do catálogo. [sheets.js](./js/sheets.js) oferece as operações de ficha e [sheet-autosave.js](./js/sheet-autosave.js) agrupa as edições automáticas. Esses módulos são usados pelas fichas de [Eblis](./fichas/eblis.html) e [Nyara](./fichas/nyara.html).
 
 ### Carregar e salvar
 
@@ -89,7 +89,7 @@ Em telas pequenas, use a navegação inferior para alternar entre Combate, Perí
 
 A configuração do Eblis aponta para o Supabase oficial. Após o cadastro e o vínculo administrativo da conta, abra Eblis pela roda e informe a senha. Use **Continuar neste dispositivo** para acessar a ficha local. O navegador mantém a sessão e retoma automaticamente a fila quando há conexão. Use **Arquivo → Sincronização** para sair. A primeira migração de uma ficha local exige confirmação. Os backups continuam funcionando offline. Veja a [arquitetura](./docs/arquitetura-sincronizacao.md) e o [procedimento para cadastrar e vincular a conta](./docs/validacao-supabase-local.md).
 
-Teste os seis setores com clique, arraste e teclado. Confirme que selecionar atualiza o personagem e que **Abrir ficha** abre a ficha do Eblis ou o diálogo reservado correspondente. Verifique o toque em viewport móvel, a redução de movimento após recarregar e o carregamento por HTTP sob `/antaroth-hub/`.
+Teste os seis setores com clique, arraste e teclado. Confirme que selecionar atualiza o personagem e que **Abrir ficha** abre a ficha de Eblis ou Nyara e o diálogo reservado dos demais personagens. Verifique o toque em viewport móvel, a redução de movimento após recarregar e o carregamento por HTTP sob `/antaroth-hub/`.
 
 Os testes automatizados de armazenamento usam Python e Playwright apenas no ambiente de desenvolvimento. Com o ambiente de testes ativado, execute:
 
@@ -105,3 +105,10 @@ node --test tests/eblis-rules.test.mjs
 A suíte usa uma origem HTTP temporária e perfis descartáveis com dados fictícios. Para executar também no Firefox, instale-o com `python -m playwright install firefox` e defina `ANTAROTH_TEST_BROWSER=firefox` ao chamar o teste.
 
 No teste mobile, execute também `python -m playwright install webkit` e rode `ANTAROTH_TEST_BROWSER=webkit python tests/test_mobile.py`. A suíte usa perfis de dispositivos e simula as mudanças de viewport provocadas pela abertura do teclado. Para validar a interface nativa do teclado ou do gerenciador de arquivos, use um aparelho.
+
+
+## Usar a ficha da Nyara
+
+Selecione Nyara na roda e clique em **Abrir ficha**. No celular, use a navegação inferior para acessar combate, perícias, inventário, habilidades e arquivo. Em **Arquivo**, consulte as anotações da campanha, importe um backup com prévia, recupere uma versão ou exporte HTML offline e JSON. Os valores e recursos que dependem da classe podem ser informados manualmente até confirmação da mestra.
+
+A ficha funciona localmente no IndexedDB. A sincronização por senha depende do vínculo da conta no Supabase. Consulte as [regras usadas e os passos para cadastrar e vincular a conta](./docs/nyara-regras.md). Para validar localmente, execute `node --test tests/nyara-rules.test.mjs` e `python tests/test_nyara.py` com Playwright instalado.

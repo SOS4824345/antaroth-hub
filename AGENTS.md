@@ -11,7 +11,7 @@ Central de acesso às seis fichas da campanha de RPG de fantasia sombria mestrad
 - Preserve `preferences` e `characterSheets` da versão 1. Migre registros sob demanda e confirme operações somente após o commit. Verifique a revisão na mesma transação que grava a ficha, o histórico e a cópia preventiva.
 - Mantenha fichas individuais separadas do código do sistema. O backup JSON e o HTML offline futuro compartilham o snapshot versionado, com renderização e dados separados.
 - Planeje uma ficha HTML própria para cada personagem, com identidade visual individual e componentes compartilhados.
-- Adote o modelo híbrido descrito em [Arquitetura de sincronização](docs/arquitetura-sincronizacao.md). O IndexedDB continua sendo a base de edição e salvamento offline. A integração piloto do Supabase limita-se a Eblis, com uma ficha permanente, acesso vinculado à conta convidada e cópias locais isoladas por projeto e conta.
+- Adote o modelo híbrido descrito em [Arquitetura de sincronização](docs/arquitetura-sincronizacao.md). O IndexedDB continua sendo a base de edição e salvamento offline. O Supabase oficial tem integração ativa para Eblis. A integração da Nyara está habilitada e a primeira entrada remota depende do vínculo administrativo da conta. Use uma ficha permanente por personagem, acesso vinculado à conta autorizada e cópias locais isoladas por projeto, conta e personagem.
 - Separe a revisão local da revisão remota. Grave ficha, histórico local e fila na mesma transação local. Na nuvem, use a RPC versionada com RLS, revisão esperada e identificador idempotente para atualizar ficha e histórico atomicamente. Preserve as duas versões em conflitos e peça confirmação antes de migrar dados locais.
 
 ## Desenvolvimento e direção artística
@@ -47,3 +47,10 @@ Central de acesso às seis fichas da campanha de RPG de fantasia sombria mestrad
 - Use a versão oficial das regras gerais e da classe Mártir. Consulte `docs/eblis-regras.md` para decisões documentadas. Não automatize regras ambíguas sem fonte ou decisão da mestra e preserve ajustes de campanha.
 - Importe arquivos legados somente após prévia. Extraia os dados do bloco JSON inerte, mantenha descrições e campos desconhecidos e preserve saldos ausentes como desconhecidos.
 - Mantenha a exportação HTML autossuficiente e separada do armazenamento do hub. Teste a abertura e reexportação sem rede, além de rodar `python tests/test_eblis.py` e `node --test tests/eblis-rules.test.mjs` ao alterar a ficha.
+
+
+## Ficha da Nyara
+
+- Mantenha o identificador `nyara` e a ficha em `fichas/nyara.html`, com composição mobile-first, selo do hub e paleta jade e esmeralda. Preserve a roda publicada.
+- Consulte `docs/nyara-regras.md`. Mantenha os recursos de classe editáveis até Alice confirmar a classe e a versão das regras. Não preencha dados ausentes da protagonista.
+- Mantenha o acesso por senha restrito à própria conta vinculada. Valide o formato `nyaraVersion: 1` de forma independente do Eblis e preserve a revisão zero até o primeiro salvamento com conteúdo.

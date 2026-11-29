@@ -3,13 +3,10 @@ import { SheetError, normalizeSheetData } from './sheet-format.js';
 import { runSheetTransaction as runTransaction } from './sheets.js';
 import { requestResult } from './storage.js';
 
-const characterId = 'eblis';
 const workspace = 'syncWorkspaces';
 const history = 'syncHistory';
 const backups = 'syncSafetyBackups';
 const same = (first, second) => JSON.stringify(first) === JSON.stringify(second);
-const canonical = data => normalizeSheetData(normalizeEblis(data));
-const fresh = canonical(null);
 const now = () => new Date().toISOString();
 
 function conflict() {
@@ -17,6 +14,12 @@ function conflict() {
 }
 
 export function createEblisSyncStore(project, accountId) {
+  return createCharacterSyncStore(project, accountId, 'eblis', normalizeEblis);
+}
+
+export function createCharacterSyncStore(project, accountId, characterId, normalize) {
+  const canonical = data => normalizeSheetData(normalize(data));
+  const fresh = canonical(null);
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(accountId)) {
     throw new SheetError('INVALID_ACCOUNT', 'Conta inválida para armazenamento local.');
   }

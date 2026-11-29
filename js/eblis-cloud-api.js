@@ -3,7 +3,6 @@ import { normalizeSheetData, sheetSchemaVersion } from './sheet-format.js';
 import { requestResult, runTransaction } from './storage.js';
 
 export const EBLIS_AUTH_IDENTIFIER = 'eblis@antaroth.invalid';
-const characterId = 'eblis';
 const pageSize = 30;
 const refreshMarginMs = 15_000;
 const requestTimeoutMs = 15_000;
@@ -68,12 +67,12 @@ function allowedKey(key, loopback) {
   }
 }
 
-function authSession(body) {
+function authSession(body, identifier) {
   const userId = body?.user?.id;
   const email = body?.user?.email;
   const ttl = body?.expires_in;
   if (typeof userId !== 'string' || !uuid.test(userId) || body.user.is_anonymous === true ||
-      typeof email !== 'string' || email.toLowerCase() !== EBLIS_AUTH_IDENTIFIER ||
+      typeof email !== 'string' || email.toLowerCase() !== identifier ||
       typeof body.access_token !== 'string' || !body.access_token ||
       typeof body.refresh_token !== 'string' || !body.refresh_token ||
       !Number.isFinite(ttl) || ttl <= 0) throw invalidResponse();
@@ -162,7 +161,7 @@ function httpError(response, data) {
     : new CloudError('REQUEST_REJECTED', 'A nuvem recusou a solicitação.', response.status);
 }
 
-function snapshot(row, allowEmpty = false) {
+function snapshot(row, allowEmpty, validateDocument) {
   if (!Number.isSafeInteger(row?.revision) || row.revision < 0) throw invalidResponse();
   const savedAt = allowEmpty ? row.updated_at : row.created_at;
   if (row.revision === 0 && allowEmpty &&
@@ -171,13 +170,10 @@ function snapshot(row, allowEmpty = false) {
   }
   if (row.revision === 0 || row.schema_version !== sheetSchemaVersion ||
       typeof savedAt !== 'string' || !Number.isFinite(Date.parse(savedAt)) ||
-      row.document?.eblisVersion !== 1 ||
-      documentObjects.some(key => !row.document[key] || typeof row.document[key] !== 'object' || Array.isArray(row.document[key])) ||
-      !Array.isArray(row.document.entries) || typeof row.document.notes !== 'string' ||
-      typeof row.document.conditions !== 'string') throw invalidResponse();
+      row.document === null) throw invalidResponse();
   try {
     const data = normalizeSheetData(row.document);
-    normalizeEblis(data);
+    validateDocument(data);
     return { revision: row.revision, data, savedAt };
   } catch {
     throw invalidResponse();
@@ -197,7 +193,25 @@ function confirmation(result, expectedRevision) {
   return { status: result.status, revision: result.revision, currentRevision: active, savedAt: result.updated_at };
 }
 
+function validateEblisDocument(data) {
+  if (data.eblisVersion !== 1 ||
+      documentObjects.some(key => !data[key] || typeof data[key] !== 'object' || Array.isArray(data[key])) ||
+      !Array.isArray(data.entries) || typeof data.notes !== 'string' || typeof data.conditions !== 'string') {
+    throw invalidResponse();
+  }
+  normalizeEblis(data);
+}
+
 export function createEblisCloud(config) {
+  return createCharacterCloud(config, {
+    characterId: 'eblis', identifier: EBLIS_AUTH_IDENTIFIER, validateDocument: validateEblisDocument,
+    passwordPrompt: 'Informe a senha de Eblis.',
+  });
+}
+
+export function createCharacterCloud(config, {
+  characterId, identifier, validateDocument, passwordPrompt = 'Informe a senha da personagem.',
+}) {
   const project = address(config.url);
   const auth = config.authURL ? address(config.authURL) : { url: project.url + '/auth/v1', loopback: project.loopback };
   const data = config.dataURL ? address(config.dataURL) : { url: project.url + '/rest/v1', loopback: project.loopback };
@@ -206,7 +220,7 @@ export function createEblisCloud(config) {
     throw new Error('Use somente a chave publicável do projeto e armazene as credenciais do jogador na sessão.');
   }
 
-  const storageKey = 'antaroth:eblis:auth:' + project.url;
+  const storageKey = 'antaroth:' + characterId + ':auth:' + project.url;
   let storage = authStorage();
   const listeners = new Set();
   let state = signedOut;
@@ -319,7 +333,7 @@ export function createEblisCloud(config) {
       try {
         const next = authSession(await request(auth.url + '/token?grant_type=refresh_token', {
           body: { refresh_token: original.refresh }, signal: scope.signal,
-        }));
+        }), identifier);
         checkAccount(expected, scope);
         if (state.session.access !== original.access) return state.session;
         if (next.userId !== original.userId) {
@@ -387,15 +401,15 @@ export function createEblisCloud(config) {
 
     async login(password) {
       if (typeof password !== 'string' || !password) {
-        throw new CloudError('INVALID_PASSWORD', 'Informe a senha de Eblis.');
+        throw new CloudError('INVALID_PASSWORD', passwordPrompt);
       }
       synchronize();
       const scope = restart();
       loginScope = scope;
       try {
         const next = authSession(await request(auth.url + '/token?grant_type=password', {
-          body: { email: EBLIS_AUTH_IDENTIFIER, password }, signal: scope.signal,
-        }));
+          body: { email: identifier, password }, signal: scope.signal,
+        }), identifier);
         synchronize();
         if (scope !== lifecycle) throw changed();
         persist({ generation: crypto.randomUUID(), accountId: next.userId, session: next });
@@ -426,7 +440,7 @@ export function createEblisCloud(config) {
       if (!Array.isArray(rows) || rows.length > 1) throw invalidResponse();
       if (rows.length === 0 || rows[0]?.owner_id !== expected) throw accessDenied();
       if (rows[0].character_id !== characterId) throw invalidResponse();
-      return snapshot(rows[0], true);
+      return snapshot(rows[0], true, validateDocument);
     },
 
     async write(operation, expected = state.accountId) {
@@ -460,7 +474,7 @@ export function createEblisCloud(config) {
       const rows = await authorized('/antaroth_sheet_versions?character_id=eq.' + characterId +
         '&select=revision,schema_version,document,created_at&order=revision.desc&limit=' + pageSize + before, expected);
       if (!Array.isArray(rows) || rows.length > pageSize) throw invalidResponse();
-      return rows.map(row => snapshot(row));
+      return rows.map(row => snapshot(row, false, validateDocument));
     },
   };
 }

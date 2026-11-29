@@ -44,3 +44,12 @@
   --seal-inner: 50%;
   --seal-turn: 0deg;
 }
+
+/* A ficha da Nyara conserva a geometria do selo exibido na roda. */
+[data-theme="jade"] {
+  --accent: #b0daca;
+  --wash: #327b65;
+  --surface: #192b25;
+  --seal-shape: 0;
+  --seal-turn: 0deg;
+}
