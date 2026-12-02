@@ -1,17 +1,19 @@
 :root[data-sheet="lexoh"] {
   --ink: #eeede3;
   --muted: #bdc6bf;
-  --line: #4d625d;
-  --ground: #141c1d;
-  --lexoh-panel: #1d292b;
-  --lexoh-control: #253338;
-  --lexoh-silver: #a9bcba;
-  --lexoh-current: #a5c1b0;
-  --lexoh-corruption: #b9a5ba;
-  --lexoh-ambient: #2c4247;
+  --line: #465a5b;
+  --ground: #151e21;
+  --paper: #202d31;
+  --field: #172327;
+  --field-hover: #2b3b3f;
+  --strong-line: #647e80;
+  --trim: #aab9ad;
+  --ambient: #34494e;
+  --life-ink: #b0cdb7;
+  --corruption-ink: #d0afc8;
 }
 [data-sheet="lexoh"] body {
-  background: radial-gradient(ellipse at 20% -5%, var(--lexoh-ambient), transparent 45rem), var(--ground);
+  background: radial-gradient(ellipse at 76% 3%, var(--ambient), transparent 43rem), var(--ground);
 }
 [data-sheet="lexoh"] .masthead {
   border-bottom-style: double;
@@ -19,6 +21,7 @@
 }
 [data-sheet="lexoh"] .identity {
   min-height: 134px;
+  background: radial-gradient(ellipse at 86% 55%, #a9c3c01c, transparent 52%);
   grid-template: auto auto / minmax(0, 1fr) minmax(105px, 47%);
   column-gap: .65rem;
   padding-block: 1rem;
@@ -32,11 +35,12 @@
   justify-self: end;
   width: min(100%, 310px);
   place-items: center;
-  color: var(--lexoh-silver);
+  color: var(--trim);
 }
 .maritime-chart svg, .maritime-chart .character-symbol { grid-area: 1 / 1; }
 .maritime-chart svg { width: 100%; stroke: currentColor; stroke-width: .8; opacity: .72; }
 .maritime-chart .character-symbol { --character-symbol-size: clamp(2rem, 8vw, 4rem); opacity: .95; }
+.maritime-chart .chart-scale { opacity: .68; }
 .maritime-chart .chart-grid { opacity: .27; }
 .maritime-chart .chart-coast { opacity: .55; }
 .maritime-chart .chart-course { stroke-dasharray: 3 4; opacity: .8; }
@@ -47,35 +51,26 @@
 [data-sheet="lexoh"][data-mobile-sheet] .pages { grid-template-columns: minmax(0, 1fr); }
 [data-sheet="lexoh"] .chart-columns, [data-sheet="lexoh"] .chart-column { display: contents; }
 [data-sheet="lexoh"] .leaf {
-  border: 0;
-  border-inline-start: 2px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: var(--lexoh-panel);
+  border-top-color: var(--line);
+  border-inline-start: 3px double var(--strong-line);
+  background: linear-gradient(105deg, #c6d1c813, transparent 65%), var(--paper);
 }
-[data-sheet="lexoh"] .leaf h2 { border-bottom: 1px solid var(--line); padding-bottom: .55rem; }
-[data-sheet="lexoh"] input, [data-sheet="lexoh"] button, [data-sheet="lexoh"] select,
-[data-sheet="lexoh"] textarea, [data-sheet="lexoh"] .actions > a {
-  background: var(--lexoh-control);
-  border-color: var(--line);
+[data-sheet="lexoh"] .leaf h2::after {
+  height: 6px;
+  background: repeating-linear-gradient(90deg, transparent 0 8px, var(--line) 8px 9px),
+    linear-gradient(90deg, var(--strong-line), transparent) left bottom / 100% 1px no-repeat;
 }
-[data-sheet="lexoh"] button:active { background: var(--lexoh-ambient); }
-[data-sheet="lexoh"] .track { background: var(--lexoh-control); }
-[data-sheet="lexoh"] .track span { background: var(--lexoh-current); }
-[data-sheet="lexoh"] [data-vital="corruption"] .track span { background: var(--lexoh-corruption); }
-[data-sheet="lexoh"] .skill, [data-sheet="lexoh"] .skill-adjustment { border-color: var(--line); }
-[data-sheet="lexoh"] .skill-adjustment[open] { background: var(--lexoh-control); }
-[data-sheet="lexoh"] .skill { grid-template-columns: minmax(0, 1fr) 79px 48px 34px; }
-[data-sheet="lexoh"] .skill select { text-overflow: ellipsis; font-size: .83rem; }
-[data-sheet="lexoh"] .mobile-nav, [data-sheet="lexoh"] dialog { background: var(--ground); }
-[data-sheet="lexoh"] .mobile-nav a[aria-current] { background: var(--lexoh-control); color: var(--ink); }
+[data-sheet="lexoh"] .skills thead th:nth-child(2) { width: 4.75rem; }
+[data-sheet="lexoh"] .skill select { font-size: .875rem; }
 .mist-strip {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(125px, 45%);
   align-items: center;
   gap: .5rem;
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
   margin-block: .45rem .15rem;
-  padding-block: .2rem .45rem;
+  padding: .12rem .45rem;
+  background: linear-gradient(95deg, #b1c5be18, transparent), var(--field);
 }
 .mist-strip label { display: block; margin: 0; color: var(--ink); }
 #mist-maximum { color: var(--muted); white-space: nowrap; }
@@ -94,7 +89,7 @@
 }
 [data-sheet="lexoh"][data-dying] .maritime-chart .chart-marks { animation: lexo-wane 2.6s ease-in-out infinite alternate; }
 [data-sheet="lexoh"][data-corrupt] .maritime-chart .character-symbol {
-  color: var(--lexoh-corruption);
+  color: var(--corruption-ink);
   border-color: currentColor;
   animation: lexo-seal 4.4s ease-in-out infinite alternate;
 }

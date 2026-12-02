@@ -20,6 +20,12 @@
       <div class="identity-title"><h1>Nyara</h1><p id="sheet-class">Classe a confirmar</p></div>
       <div class="celestial" aria-hidden="true">
         <svg viewBox="0 0 180 120" fill="none">
+          <g class="instrument-scale">
+            <circle cx="90" cy="60" r="55" stroke-dasharray="1 3"/>
+            <circle cx="90" cy="60" r="52"/>
+            <path d="M90 2v10m0 96v10M32 60h9m98 0h9M49 19l6 6m70 70 6 6M49 101l6-6m70-70 6-6"/>
+            <path d="M90 24v72M54 60h72M70 80l20-43 20 43Z" opacity=".48"/>
+          </g>
           <ellipse cx="90" cy="60" rx="75" ry="36" transform="rotate(-17 90 60)"/>
           <circle cx="90" cy="60" r="46" stroke-dasharray="1 4"/>
           <path d="M13 93 43 76 139 31 165 46M24 39l3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM146 76l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>
@@ -61,6 +67,13 @@
         <p id="inventory-total" class="hint" role="status"></p>
         <button type="button" data-add="item">Adicionar item</button>
         <div id="inventory" class="records"></div>
+      </section>
+
+      <section class="leaf" id="habilidades" aria-labelledby="abilities-title">
+        <h2 id="abilities-title">Habilidades e recursos</h2>
+        <p class="hint">A progressão de classe fica manual até a confirmação.</p>
+        <div class="actions"><button type="button" data-add="ability">Adicionar habilidade</button><button type="button" data-add="resource">Adicionar recurso</button></div>
+        <div id="class-records" class="records"></div>
       </section>
 
       <section class="leaf archive" id="arquivo" aria-labelledby="archive-title">
@@ -124,15 +137,15 @@
         <div class="attributes" id="attributes"></div>
         <details id="skill-ledger">
           <summary>Perícias</summary>
-          <div id="skills"></div>
+          <button type="button" id="skill-advanced-open" class="text-control">Ajustes de perícia</button>
+          <div class="skill-table-scroll" role="region" aria-label="Tabela de perícias" tabindex="0">
+            <table class="skills">
+              <caption class="sr-only">Perícias, atributos, proficiências e totais</caption>
+              <thead><tr><th scope="col">Perícia</th><th scope="col">Atrib.</th><th scope="col"><abbr title="Proficiência">Prof.</abbr></th><th scope="col">Total</th></tr></thead>
+              <tbody id="skills"></tbody>
+            </table>
+          </div>
         </details>
-      </section>
-
-      <section class="leaf" id="habilidades" aria-labelledby="abilities-title">
-        <h2 id="abilities-title">Habilidades e recursos</h2>
-        <p class="hint">A progressão de classe fica manual até a confirmação.</p>
-        <div class="actions"><button type="button" data-add="ability">Adicionar habilidade</button><button type="button" data-add="resource">Adicionar recurso</button></div>
-        <div id="class-records" class="records"></div>
       </section>
 
       <section class="leaf" id="campaign" aria-labelledby="campaign-title">
@@ -167,6 +180,13 @@
     </div>
   </dialog>
 
+  <dialog id="skill-adjustments" aria-labelledby="skill-adjustments-title">
+    <h2 id="skill-adjustments-title">Ajustes de perícia</h2>
+    <label for="adjusted-skill">Perícia</label>
+    <select id="adjusted-skill" autofocus></select>
+    <div id="skill-adjustment-fields"></div>
+    <form method="dialog" class="actions"><button>Fechar</button></form>
+  </dialog>
   <dialog id="record-editor" aria-labelledby="editor-title">
     <h2 id="editor-title">Editar registro</h2>
     <form id="record-form">

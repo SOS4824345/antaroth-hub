@@ -29,6 +29,20 @@ export function mountCharacterSheet(initial, persistence, buildOffline, {
   let fields;
   let unscheduled = false;
   const skillControls = new Map();
+  const skillDialog = find('skill-adjustments');
+  const skillPicker = find('adjusted-skill');
+  const skillFields = find('skill-adjustment-fields');
+  const skillAdjustments = new Map();
+
+  function showSkillAdjustment() {
+    skillFields.replaceChildren(skillAdjustments.get(skillPicker.value));
+  }
+
+  skillPicker.addEventListener('change', showSkillAdjustment);
+  find('skill-advanced-open').addEventListener('click', () => {
+    showSkillAdjustment();
+    skillDialog.showModal();
+  });
 
   function set(path, value) {
     const [group, key] = path;
@@ -89,7 +103,7 @@ export function mountCharacterSheet(initial, persistence, buildOffline, {
     find('combat-stats').append(cell);
   }
   for (const [id, label, ...choices] of skills) {
-    const row = el('div', null, 'skill');
+    const row = el('tr', null, 'skill');
     const select = el('select');
     select.setAttribute('aria-label', 'Atributo de ' + label);
     select.append(...[...new Set([...choices, ...attributes])].map(key => new Option(key, key)));
@@ -100,15 +114,21 @@ export function mountCharacterSheet(initial, persistence, buildOffline, {
     training.append(trained);
     const total = el('output');
     total.setAttribute('aria-label', 'Total de ' + label);
-    row.append(el('span', label), select, training, total);
-    const details = el('details', null, 'skill-adjustment');
-    const summary = el('summary', 'Ajustar ' + label);
+    const name = el('th', label);
+    name.scope = 'row';
+    row.append(name, ...[select, training, total].map(control => {
+      const cell = el('td');
+      cell.append(control);
+      return cell;
+    }));
+    find('skills').append(row);
+
     const advanced = el('div', null, 'fields');
     const modifier = number('Modificador');
     const override = number('Valor fixo');
     advanced.append(modifier.label, override.label);
-    details.append(summary, advanced);
-    find('skills').append(row, details);
+    skillAdjustments.set(id, advanced);
+    skillPicker.add(new Option(label, id));
 
     function updateSkill() {
       data.skills[id] = {

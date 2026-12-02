@@ -21,6 +21,10 @@
       <div class="identity-title"><h1>Lexo’h</h1><p id="sheet-class">Prometida</p></div>
       <div class="maritime-chart" aria-hidden="true">
         <svg viewBox="0 0 300 164" fill="none">
+          <g class="chart-scale">
+            <path d="M9 9h282v146H9ZM15 15h270v134H15Z M25 147h40m-40-3v6m10-6v6m10-6v6m10-6v6m10-6v6"/>
+            <path d="M150 2v12m0 136v12M2 82h13m270 0h13" />
+          </g>
           <path class="chart-grid" d="M8 25h284M8 54h284M8 82h284M8 110h284M8 139h284M44 12v140M98 12v140M150 12v140M202 12v140M256 12v140"/>
           <path class="chart-coast" d="M0 123l19-14 18 5 18-21 17 2 15-11 17 1 8-17 25-14 5-18 23-9 13-17M209 164l-4-21 12-6-3-13 18-14 4-23 18-5 13-26 33-9M1 139l21-7 12 4 27-24 12 4 21-17 17-2 14-20 24-17 5-17 29-15M224 164l-4-14 14-9-1-15 16-14 2-16 17-8 12-21 20-9"/>
           <path class="chart-course" d="M17 65c46-16 81-22 133 17s88 46 136 24M116 142l34-60 51-53"/>
@@ -75,7 +79,14 @@
         <p id="proficiency-count" class="hint"></p>
         <details id="skill-ledger">
           <summary>Perícias</summary>
-          <div id="skills"></div>
+          <button type="button" id="skill-advanced-open" class="text-control">Ajustes de perícia</button>
+          <div class="skill-table-scroll" role="region" aria-label="Tabela de perícias" tabindex="0">
+            <table class="skills">
+              <caption class="sr-only">Perícias, atributos, proficiências e totais</caption>
+              <thead><tr><th scope="col">Perícia</th><th scope="col">Atrib.</th><th scope="col"><abbr title="Proficiência">Prof.</abbr></th><th scope="col">Total</th></tr></thead>
+              <tbody id="skills"></tbody>
+            </table>
+          </div>
         </details>
       </section>
 
@@ -186,6 +197,13 @@
     </div>
   </dialog>
 
+  <dialog id="skill-adjustments" aria-labelledby="skill-adjustments-title">
+    <h2 id="skill-adjustments-title">Ajustes de perícia</h2>
+    <label for="adjusted-skill">Perícia</label>
+    <select id="adjusted-skill" autofocus></select>
+    <div id="skill-adjustment-fields"></div>
+    <form method="dialog" class="actions"><button>Fechar</button></form>
+  </dialog>
   <dialog id="record-editor" aria-labelledby="editor-title">
     <h2 id="editor-title">Editar registro</h2>
     <form id="record-form">

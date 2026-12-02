@@ -68,6 +68,35 @@ class NyaraSheetTest(unittest.TestCase):
                 expect(page.locator("#life")).to_be_visible()
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
 
+    def test_skill_adjustments_are_compact_and_persist(self):
+        with self.mobile(320) as context:
+            page = context.new_page()
+            url = self.sheet + "#pericias"
+            page.goto(url)
+            opener = page.get_by_role("button", name="Ajustes de perícia")
+            expect(opener).to_have_count(1)
+            expect(page.locator("#skills tr")).to_have_count(24)
+            expect(page.get_by_label("Modificador", exact=True)).to_be_hidden()
+            file_nav = page.get_by_role("navigation").get_by_role("link", name="Arquivo")
+            opener.tap()
+            dialog = page.get_by_role("dialog", name="Ajustes de perícia")
+            picker = dialog.get_by_label("Perícia", exact=True)
+            expect(picker).to_be_focused()
+            picker.select_option("reflexos")
+            dialog.get_by_label("Modificador", exact=True).fill("3")
+            dialog.get_by_label("Valor fixo", exact=True).fill("8")
+            dialog.get_by_role("button", name="Fechar").tap()
+            expect(opener).to_be_focused()
+            expect(page.get_by_label("Total de Reflexos")).to_have_text("+8")
+            file_nav.tap()
+            page.locator("#save-now").tap()
+            expect(page.locator("#save-status")).to_contain_text("Ficha salva")
+            page.goto(url)
+            opener.tap()
+            picker.select_option("reflexos")
+            expect(dialog.get_by_label("Modificador", exact=True)).to_have_value("3")
+            expect(dialog.get_by_label("Valor fixo", exact=True)).to_have_value("8")
+
     def test_mobile_keyboard_and_file_chooser(self):
         with self.mobile(390) as context:
             page = context.new_page()
