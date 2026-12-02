@@ -203,7 +203,7 @@ class Fixture:
         return str(user["id"]), password
 
     def link(self, character, user):
-        if character not in ("eblis", "nyara"):
+        if character not in ("eblis", "nyara", "lexoh"):
             raise ValueError("Personagem fora da fixture.")
         return self.sql(f"""
             update public.antaroth_sheets set owner_id = '{UUID(user)}', access_enabled = true

@@ -1,6 +1,6 @@
 # As Torres de Antaroth
 
-Uma roda interativa para selecionar os seis personagens da campanha de RPG mestrada por Alice. Eblis e Nyara têm fichas individuais. Os outros quatro personagens abrem seus registros reservados.
+Uma roda interativa para selecionar os seis personagens da campanha de RPG mestrada por Alice. Eblis, Nyara e Lexo’h têm fichas individuais. Os outros três personagens abrem seus registros reservados.
 
 ## Executar localmente
 
@@ -89,7 +89,7 @@ Em telas pequenas, use a navegação inferior para alternar entre Combate, Perí
 
 A configuração do Eblis aponta para o Supabase oficial. Após o cadastro e o vínculo administrativo da conta, abra Eblis pela roda e informe a senha. Use **Continuar neste dispositivo** para acessar a ficha local. O navegador mantém a sessão e retoma automaticamente a fila quando há conexão. Use **Arquivo → Sincronização** para sair. A primeira migração de uma ficha local exige confirmação. Os backups continuam funcionando offline. Veja a [arquitetura](./docs/arquitetura-sincronizacao.md) e o [procedimento para cadastrar e vincular a conta](./docs/validacao-supabase-local.md).
 
-Teste os seis setores com clique, arraste e teclado. Confirme que selecionar atualiza o personagem e que **Abrir ficha** abre a ficha de Eblis ou Nyara e o diálogo reservado dos demais personagens. Verifique o toque em viewport móvel, a redução de movimento após recarregar e o carregamento por HTTP sob `/antaroth-hub/`.
+Teste os seis setores com clique, arraste e teclado. Confirme que selecionar atualiza o personagem e que **Abrir ficha** abre a ficha de Eblis, Nyara ou Lexo’h e o diálogo reservado dos demais personagens. Verifique o toque em viewport móvel, a redução de movimento após recarregar e o carregamento por HTTP sob `/antaroth-hub/`.
 
 Os testes automatizados de armazenamento usam Python e Playwright apenas no ambiente de desenvolvimento. Com o ambiente de testes ativado, execute:
 
@@ -112,3 +112,8 @@ No teste mobile, execute também `python -m playwright install webkit` e rode `A
 Selecione Nyara na roda e clique em **Abrir ficha**. No celular, use a navegação inferior para acessar combate, perícias, inventário, habilidades e arquivo. Em **Arquivo**, consulte as anotações da campanha, importe um backup com prévia, recupere uma versão ou exporte HTML offline e JSON. Os valores e recursos que dependem da classe podem ser informados manualmente até confirmação da mestra.
 
 A ficha funciona localmente no IndexedDB. A sincronização por senha depende do vínculo da conta no Supabase. Consulte as [regras usadas e os passos para cadastrar e vincular a conta](./docs/nyara-regras.md). Para validar localmente, execute `node --test tests/nyara-rules.test.mjs` e `python tests/test_nyara.py` com Playwright instalado.
+
+
+## Usar a ficha de Lexo’h
+
+No hub, selecione Lexo’h na roda e abra a ficha. Informe o nível e os atributos para calcular os limites da Prometida. Na seção **Combate**, use Vida, Corrupção, Bruma e as rolagens. Abra **Habilidades** para conferir e usar os recursos disponíveis no nível atual. Consulte as [regras, cadastro e validação de Lexo’h](./docs/lexoh-regras.md).

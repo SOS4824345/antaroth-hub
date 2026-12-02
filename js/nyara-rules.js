@@ -15,9 +15,8 @@ const numbers = (value, keys) => object(value) && keys.every(key => Object.hasOw
   (value[key] === null || Number.isSafeInteger(value[key])));
 const optionalInteger = value => value == null || Number.isSafeInteger(value);
 
-export function newNyara() {
+export function newCharacterFields() {
   return {
-    nyaraVersion: 1,
     resources: { level: null, life: null, corruption: null },
     attributes: Object.fromEntries(attributes.map(key => [key, null])),
     overrides: Object.fromEntries(Object.keys(metricLabels).map(key => [key, null])),
@@ -28,13 +27,23 @@ export function newNyara() {
   };
 }
 
+export function newNyara() {
+  return { nyaraVersion: 1, ...newCharacterFields() };
+}
+
 export function validateNyara(data) {
-  if (data.nyaraVersion !== 1 || Object.hasOwn(data, 'eblisVersion') ||
-      !numbers(data.resources, ['level', 'life', 'corruption']) ||
+  if (data.nyaraVersion !== 1 || Object.hasOwn(data, 'eblisVersion')) {
+    throw new Error('Esta versão dos dados da Nyara não é reconhecida.');
+  }
+  validateCharacterFields(data);
+}
+
+export function validateCharacterFields(data) {
+  if (!numbers(data.resources, ['level', 'life', 'corruption']) ||
       !numbers(data.attributes, attributes) || !numbers(data.overrides, Object.keys(metricLabels)) ||
       !object(data.skills) || !Array.isArray(data.entries) || typeof data.notes !== 'string' ||
       typeof data.conditions !== 'string') {
-    throw new Error('Esta versão dos dados da Nyara não é reconhecida.');
+    throw new Error('A ficha não contém os campos obrigatórios.');
   }
   if (data.resources.level !== null && (data.resources.level < 1 || data.resources.level > 15) ||
       ['life', 'corruption'].some(key => (data.resources[key] ?? 0) < 0) ||

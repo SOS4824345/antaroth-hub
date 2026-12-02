@@ -3,25 +3,40 @@ import { mobileDownload } from './eblis-mobile.js';
 import { parseSheetBackup, serializeSheetSnapshot } from './sheet-format.js';
 import { normalizeNyara } from './nyara-rules.js';
 
-const id = 'nyara';
-const format = data => serializeSheetSnapshot({ characterId: id, schemaVersion: 1, data });
 const date = value => new Date(value).toLocaleString('pt-BR');
 
-async function readBackup(file) {
+async function readBackup(id, file, legacy) {
   if (/\.html?$/i.test(file.name) || file.type === 'text/html') {
     if (file.size > 4 * 1024 * 1024) throw new Error('O arquivo HTML excede 4 MiB.');
     const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
     // O conteúdo de template é inerte e nunca é anexado ao DOM.
     const template = document.createElement('template');
     template.innerHTML = text;
-    const blocks = template.content.querySelectorAll('script#embedded-data[type="application/json"]');
+    const selector = legacy ? 'script#embedded-data' : 'script#embedded-data[type="application/json"]';
+    const blocks = template.content.querySelectorAll(selector);
     if (blocks.length !== 1) throw new Error('O HTML precisa conter um único backup da ficha.');
-    return parseSheetBackup(id, blocks[0].textContent);
+    return parseBackup(id, blocks[0].textContent, legacy);
   }
-  return parseSheetBackup(id, file);
+  if (!legacy) return parseSheetBackup(id, file);
+  if (file.size > 2 * 1024 * 1024) throw new Error('O arquivo JSON excede 2 MiB.');
+  return parseBackup(id, new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()), legacy);
 }
 
-export function setupNyaraArchive(persistence, getSheet, replace, buildOffline) {
+async function parseBackup(id, text, legacy) {
+  if (!legacy) return parseSheetBackup(id, text);
+  let raw;
+  try { raw = JSON.parse(text); }
+  catch { throw new Error('O arquivo não contém JSON válido.'); }
+  if (raw && typeof raw === 'object' && !Array.isArray(raw) && !Object.hasOwn(raw, 'format')) {
+    return { data: legacy(raw) };
+  }
+  return parseSheetBackup(id, text);
+}
+
+export function setupNyaraArchive(persistence, getSheet, replace, buildOffline, {
+  id = 'nyara', normalize = normalizeNyara, legacy,
+} = {}) {
+  const format = data => serializeSheetSnapshot({ characterId: id, schemaVersion: 1, data });
   const download = mobileDownload(() => persistence.markExported?.());
   const modal = find('backup-review');
   let pending;
@@ -70,9 +85,9 @@ export function setupNyaraArchive(persistence, getSheet, replace, buildOffline) 
   }));
   for (const type of ['json', 'html']) {
     find('export-' + type).addEventListener('click', () => run(async () => {
-      const snapshot = format(normalizeNyara(getSheet()));
+      const snapshot = format(normalize(getSheet()));
       const blob = type === 'html' ? await buildOffline(snapshot) : new Blob([snapshot], { type: 'application/json' });
-      download.prepare(blob, 'nyara-antaroth.' + type);
+      download.prepare(blob, id + '-antaroth.' + type);
     }));
   }
   find('import-file').addEventListener('change', event => {
@@ -81,7 +96,7 @@ export function setupNyaraArchive(persistence, getSheet, replace, buildOffline) 
     if (!file) return;
     run(async () => {
       const workspace = scope();
-      const data = normalizeNyara((await readBackup(file)).data);
+      const data = normalize((await readBackup(id, file, legacy)).data);
       await workspace.flush();
       preview(data, { data }, workspace);
     });
@@ -92,7 +107,7 @@ export function setupNyaraArchive(persistence, getSheet, replace, buildOffline) 
     await workspace.flush();
     const found = (await workspace.history()).find(item => item.revision === version);
     if (!found) throw new Error('Atualize a lista e selecione uma revisão disponível.');
-    preview(normalizeNyara(found.data), { version }, workspace);
+    preview(normalize(found.data), { version }, workspace);
   }));
   find('apply-backup').addEventListener('click', () => run(async () => {
     if (!pending) return;

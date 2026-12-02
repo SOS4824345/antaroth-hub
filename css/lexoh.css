@@ -1,0 +1,115 @@
+:root[data-sheet="lexoh"] {
+  --ink: #eeede3;
+  --muted: #bdc6bf;
+  --line: #4d625d;
+  --ground: #141c1d;
+  --lexoh-panel: #1d292b;
+  --lexoh-control: #253338;
+  --lexoh-silver: #a9bcba;
+  --lexoh-current: #a5c1b0;
+  --lexoh-corruption: #b9a5ba;
+  --lexoh-ambient: #2c4247;
+}
+[data-sheet="lexoh"] body {
+  background: radial-gradient(ellipse at 20% -5%, var(--lexoh-ambient), transparent 45rem), var(--ground);
+}
+[data-sheet="lexoh"] .masthead {
+  border-bottom-style: double;
+  letter-spacing: .035em;
+}
+[data-sheet="lexoh"] .identity {
+  min-height: 134px;
+  grid-template: auto auto / minmax(0, 1fr) minmax(105px, 47%);
+  column-gap: .65rem;
+  padding-block: 1rem;
+}
+[data-sheet="lexoh"] .identity h1 { font-size: clamp(3rem, 12vw, 6.4rem); }
+[data-sheet="lexoh"] .identity p { margin: .35rem 0 0; letter-spacing: .075em; }
+.maritime-chart {
+  display: grid;
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: stretch;
+  justify-self: end;
+  width: min(100%, 310px);
+  place-items: center;
+  color: var(--lexoh-silver);
+}
+.maritime-chart svg, .maritime-chart .character-symbol { grid-area: 1 / 1; }
+.maritime-chart svg { width: 100%; stroke: currentColor; stroke-width: .8; opacity: .72; }
+.maritime-chart .character-symbol { --character-symbol-size: clamp(2rem, 8vw, 4rem); opacity: .95; }
+.maritime-chart .chart-grid { opacity: .27; }
+.maritime-chart .chart-coast { opacity: .55; }
+.maritime-chart .chart-course { stroke-dasharray: 3 4; opacity: .8; }
+.maritime-chart .chart-marks { opacity: .75; }
+#level-slot { align-self: end; grid-area: 2 / 1; }
+#level-slot label { display: flex; align-items: center; gap: .65rem; width: fit-content; margin: .65rem 0 0; }
+#level-slot input { width: 4.25rem; }
+[data-sheet="lexoh"][data-mobile-sheet] .pages { grid-template-columns: minmax(0, 1fr); }
+[data-sheet="lexoh"] .chart-columns, [data-sheet="lexoh"] .chart-column { display: contents; }
+[data-sheet="lexoh"] .leaf {
+  border: 0;
+  border-inline-start: 2px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--lexoh-panel);
+}
+[data-sheet="lexoh"] .leaf h2 { border-bottom: 1px solid var(--line); padding-bottom: .55rem; }
+[data-sheet="lexoh"] input, [data-sheet="lexoh"] button, [data-sheet="lexoh"] select,
+[data-sheet="lexoh"] textarea, [data-sheet="lexoh"] .actions > a {
+  background: var(--lexoh-control);
+  border-color: var(--line);
+}
+[data-sheet="lexoh"] button:active { background: var(--lexoh-ambient); }
+[data-sheet="lexoh"] .track { background: var(--lexoh-control); }
+[data-sheet="lexoh"] .track span { background: var(--lexoh-current); }
+[data-sheet="lexoh"] [data-vital="corruption"] .track span { background: var(--lexoh-corruption); }
+[data-sheet="lexoh"] .skill, [data-sheet="lexoh"] .skill-adjustment { border-color: var(--line); }
+[data-sheet="lexoh"] .skill-adjustment[open] { background: var(--lexoh-control); }
+[data-sheet="lexoh"] .skill { grid-template-columns: minmax(0, 1fr) 79px 48px 34px; }
+[data-sheet="lexoh"] .skill select { text-overflow: ellipsis; font-size: .83rem; }
+[data-sheet="lexoh"] .mobile-nav, [data-sheet="lexoh"] dialog { background: var(--ground); }
+[data-sheet="lexoh"] .mobile-nav a[aria-current] { background: var(--lexoh-control); color: var(--ink); }
+.mist-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(125px, 45%);
+  align-items: center;
+  gap: .5rem;
+  border-bottom: 1px solid var(--line);
+  margin-block: .45rem .15rem;
+  padding-block: .2rem .45rem;
+}
+.mist-strip label { display: block; margin: 0; color: var(--ink); }
+#mist-maximum { color: var(--muted); white-space: nowrap; }
+.class-ability summary { overflow-wrap: anywhere; }
+.ability-level { margin-inline-start: .55rem; color: var(--muted); font-size: .77rem; white-space: nowrap; }
+.class-ability .actions { margin-bottom: .65rem; }
+.check-line { display: grid; min-height: 44px; align-items: center; grid-template-columns: 20px minmax(0, 1fr); gap: .55rem; }
+#class-action-fields fieldset { min-width: 0; border: 1px solid var(--line); }
+[data-sheet="lexoh"]:is([data-dying],[data-corrupt]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #b7c9c341, transparent 12%, transparent 88%, #b7c9c341);
+  animation: lexo-fog 4s ease-in-out infinite alternate;
+}
+[data-sheet="lexoh"][data-dying] .maritime-chart .chart-marks { animation: lexo-wane 2.6s ease-in-out infinite alternate; }
+[data-sheet="lexoh"][data-corrupt] .maritime-chart .character-symbol {
+  color: var(--lexoh-corruption);
+  border-color: currentColor;
+  animation: lexo-seal 4.4s ease-in-out infinite alternate;
+}
+@keyframes lexo-fog { from { opacity: .22; } to { opacity: .72; } }
+@keyframes lexo-wane { to { opacity: .21; } }
+@keyframes lexo-seal { to { opacity: .45; transform: scale(.94); } }
+@media (min-width: 791px) {
+  [data-sheet="lexoh"]:not([data-mobile-sheet]) .identity { min-height: 172px; }
+  [data-sheet="lexoh"]:not([data-mobile-sheet]) .pages { display: block; }
+  [data-sheet="lexoh"]:not([data-mobile-sheet]) .chart-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    align-items: start;
+    gap: 1rem;
+  }
+  [data-sheet="lexoh"]:not([data-mobile-sheet]) .chart-column { display: grid; min-width: 0; gap: 1rem; }
+  [data-sheet="lexoh"]:not([data-mobile-sheet]) #arquivo { margin-top: 1rem; }
+}

@@ -44,9 +44,21 @@ Consulte a [arquitetura e o roteiro de validação](docs/arquitetura-sincronizac
 - [x] Reutilizar IndexedDB, histórico, importação e exportação. Preparar o cliente por senha e o validador de sincronização.
 - [ ] Confirmar com Alice a classe e a progressão para implementar as automações específicas.
 - [x] Aplicar a migração da Nyara no projeto oficial e habilitar o cliente de sincronização.
-- [ ] Cadastrar e vincular a conta da jogadora e validar a primeira entrada no site oficial.
+- [x] Vincular a conta da Nyara e verificar isolamento no Supabase oficial.
+- [ ] Validar a primeira entrada da jogadora no site oficial.
 
 Consulte as [regras e a ativação da Nyara](docs/nyara-regras.md).
+
+## Ficha individual do Lexo’h
+
+- [x] Implementar a ficha mobile-first e a progressão da Prometida até o nível 15.
+- [x] Integrar armazenamento, importação, histórico e backups HTML/JSON.
+- [x] Preparar a migração e a configuração de autenticação para a futura conta.
+- [ ] Confirmar as interpretações pendentes com Alice e colher preferências visuais da jogadora.
+- [x] Aplicar a migração oficial e habilitar o cliente de sincronização.
+- [ ] Cadastrar e vincular a conta da jogadora e validar a primeira entrada oficial.
+
+Consulte as [regras e a ativação do Lexo’h](docs/lexoh-regras.md).
 
 ## Etapas futuras
 

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="nevoa" data-sheet="lexoh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141c1d">
+  <title>Lexo’h · As Torres de Antaroth</title>
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="../css/character-symbol.css">
+  <link rel="stylesheet" href="../css/nyara.css">
+  <link rel="stylesheet" href="../css/lexoh.css">
+  <script type="module" src="../js/lexoh-online.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="../" data-hub-link>← A roda</a>
+    <span>As Torres de Antaroth</span>
+  </header>
+  <main>
+    <header class="identity">
+      <div class="identity-title"><h1>Lexo’h</h1><p id="sheet-class">Prometida</p></div>
+      <div class="maritime-chart" aria-hidden="true">
+        <svg viewBox="0 0 300 164" fill="none">
+          <path class="chart-grid" d="M8 25h284M8 54h284M8 82h284M8 110h284M8 139h284M44 12v140M98 12v140M150 12v140M202 12v140M256 12v140"/>
+          <path class="chart-coast" d="M0 123l19-14 18 5 18-21 17 2 15-11 17 1 8-17 25-14 5-18 23-9 13-17M209 164l-4-21 12-6-3-13 18-14 4-23 18-5 13-26 33-9M1 139l21-7 12 4 27-24 12 4 21-17 17-2 14-20 24-17 5-17 29-15M224 164l-4-14 14-9-1-15 16-14 2-16 17-8 12-21 20-9"/>
+          <path class="chart-course" d="M17 65c46-16 81-22 133 17s88 46 136 24M116 142l34-60 51-53"/>
+          <circle cx="150" cy="82" r="53"/><circle cx="150" cy="82" r="45" stroke-dasharray="1 5"/>
+          <path d="M136 82h28m-14-14v28m-57-14h-8m130 0h-8m-57-57v-8m0 130v-8"/>
+          <g class="chart-marks"><path d="M22 22h23m-23 6h12m226 112h21m-11 7h11m-23-125h4m5 0h4m5 0h4"/><circle cx="17" cy="65" r="3"/><circle cx="286" cy="106" r="3"/></g>
+        </svg>
+        <div class="character-symbol"><span></span></div>
+      </div>
+      <div id="level-slot"></div>
+    </header>
+    <div id="mobile-combat-slot" class="mobile-combat-slot" hidden></div>
+    <div class="pages">
+      <div class="chart-columns">
+        <div class="chart-column">
+      <section class="leaf" id="combate" aria-labelledby="combat-title">
+        <h2 id="combat-title">Combate</h2>
+        <div id="combat-pinned">
+          <div class="vitals">
+            <div class="vital" data-vital="life">
+              <label for="life">Vida <span id="life-total"></span></label>
+              <div class="stepper"><button type="button" data-step="life:-1" aria-label="Diminuir vida">−</button><input id="life" type="number" min="0" inputmode="numeric" placeholder="—"><button type="button" data-step="life:1" aria-label="Aumentar vida">+</button></div>
+              <div class="track" aria-hidden="true"><span id="life-bar"></span></div>
+            </div>
+            <div class="vital" data-vital="corruption">
+              <label for="corruption">Corrupção <span id="corruption-total"></span></label>
+              <div class="stepper"><button type="button" data-step="corruption:-1" aria-label="Diminuir corrupção">−</button><input id="corruption" type="number" min="0" inputmode="numeric" placeholder="—"><button type="button" data-step="corruption:1" aria-label="Aumentar corrupção">+</button></div>
+              <div class="track" aria-hidden="true"><span id="corruption-bar"></span></div>
+            </div>
+          </div>
+          <p id="critical" class="critical" role="status" hidden></p>
+          <a id="quick-resource" href="#habilidades" hidden></a>
+          <div class="mist-strip">
+            <label for="mist-balance">Dados de Bruma <span id="mist-maximum"></span></label>
+            <div class="stepper"><button type="button" id="mist-minus" aria-label="Diminuir Bruma">−</button><input id="mist-balance" type="number" min="0" inputmode="numeric" placeholder="—"><button type="button" id="mist-plus" aria-label="Aumentar Bruma">+</button></div>
+          </div>
+        </div>
+        <dl class="stats" id="combat-stats"></dl>
+        <div class="actions combat-actions"><button type="button" id="roll-open">Rolar perícia</button><button type="button" id="quick-opportunity" hidden>Ataque Oportuno</button></div>
+        <p id="reaction-rule" class="hint">Declare Esquiva ou Bloqueio antes da rolagem de um ataque não mágico.</p>
+        <details>
+          <summary>Ajustes de combate</summary>
+          <div class="fields" id="combat-settings"></div>
+          <div class="fields" id="class-settings"></div>
+          <details id="vigor-history" hidden><summary>Vigor por nível</summary><div class="fields" id="vigor-fields"></div></details>
+        </details>
+      </section>
+
+      <section class="leaf" id="pericias" aria-labelledby="skills-title">
+        <h2 id="skills-title">Atributos e perícias</h2>
+        <div class="attributes" id="attributes"></div>
+        <p id="proficiency-count" class="hint"></p>
+        <details id="skill-ledger">
+          <summary>Perícias</summary>
+          <div id="skills"></div>
+        </details>
+      </section>
+
+      <section class="leaf" id="registros" aria-labelledby="inventory-title">
+        <h2 id="inventory-title">Inventário</h2>
+        <p id="inventory-total" class="hint" role="status"></p>
+        <button type="button" data-add="item">Adicionar item</button>
+        <div id="inventory" class="records"></div>
+      </section>
+        </div>
+        <div class="chart-column">
+      <section class="leaf" id="habilidades" aria-labelledby="abilities-title">
+        <h2 id="abilities-title">Habilidades e recursos</h2>
+        <p id="class-empty" class="hint">Informe o nível para ver as habilidades da Prometida.</p>
+        <div class="actions"><button type="button" id="next-turn" hidden>Próximo turno</button><button type="button" id="long-rest" hidden>Descanso longo</button></div>
+        <p id="class-feedback" role="status" class="hint" hidden></p>
+        <div id="class-abilities"></div>
+        <details id="class-custom"><summary>Registros personalizados</summary>
+        <div class="actions"><button type="button" data-add="ability">Adicionar habilidade</button><button type="button" data-add="resource">Adicionar recurso</button></div>
+          <div id="class-records" class="records"></div>
+        </details>
+      </section>
+
+      <section class="leaf" id="campaign" aria-labelledby="campaign-title">
+        <h2 id="campaign-title">Campanha</h2>
+        <details><summary>Afinidades e registros das torres</summary>
+          <div class="actions"><button type="button" data-add="affinity">Adicionar afinidade</button><button type="button" data-add="tower">Adicionar registro de torre</button></div>
+          <div id="campaign-records" class="records"></div>
+        </details>
+        <details id="anotacoes"><summary>Condições e anotações</summary>
+          <label>Condições<textarea id="conditions" rows="3" maxlength="15000"></textarea></label>
+          <label>Anotações<textarea id="notes" rows="5" maxlength="15000"></textarea></label>
+        </details>
+      </section>
+        </div>
+      </div>
+      <section class="leaf archive" id="arquivo" aria-labelledby="archive-title">
+        <h2 id="archive-title">Histórico e backups</h2>
+        <a class="mobile-campaign" href="#campaign">Campanha e anotações ↓</a>
+        <p id="save-status" class="hint" role="status"></p>
+        <p id="sync-not-configured" class="hint" hidden>Sincronização disponível após a ativação e o vínculo da conta.</p>
+        <div class="actions">
+          <button type="button" id="save-now">Salvar agora</button>
+          <button type="button" id="load-latest" hidden>Carregar versão salva</button>
+          <button type="button" id="export-json">Exportar JSON</button>
+          <button type="button" id="export-html">Exportar HTML offline</button>
+          <label class="file-label">Importar HTML ou JSON <input id="import-file" type="file" accept=".html,.htm,.json,text/html,application/json"></label>
+        </div>
+        <p id="archive-feedback" class="hint" role="status" hidden></p>
+        <div id="prepared-download" class="actions" hidden>
+          <a id="download-file" download>Baixar arquivo</a>
+          <button type="button" id="share-file" hidden>Compartilhar arquivo</button>
+        </div>
+        <div class="actions history-controls">
+          <label>Versão salva <select id="history"></select></label>
+          <button type="button" id="restore">Revisar recuperação</button>
+        </div>
+        <details id="lexoh-sync" hidden>
+          <summary>Sincronização</summary>
+          <p id="sync-feedback" class="notice" role="status"></p>
+          <button type="button" id="sync-open-login">Entrar na sincronização</button>
+          <div id="sync-controls" class="actions" hidden>
+            <button type="button" id="sync-retry">Sincronizar agora</button>
+            <button type="button" id="sync-logout">Sair da sincronização</button>
+          </div>
+          <div id="sync-compare" hidden>
+            <p id="sync-compare-label"></p>
+            <details><summary>Comparar os dados</summary>
+              <label>Base da sincronização <textarea id="sync-base" rows="4" readonly></textarea></label>
+              <label>Cópia neste dispositivo <textarea id="sync-local" rows="6" readonly></textarea></label>
+              <label>Cópia da nuvem <textarea id="sync-remote" rows="6" readonly></textarea></label>
+            </details>
+            <div class="actions">
+              <button type="button" id="sync-keep-local">Usar cópia deste dispositivo</button>
+              <button type="button" id="sync-keep-cloud">Usar cópia da nuvem</button>
+            </div>
+          </div>
+          <details id="sync-history-panel" hidden>
+            <summary>Histórico da nuvem</summary>
+            <div class="actions">
+              <label>Revisão <select id="sync-history"></select></label>
+              <button type="button" id="sync-history-more">Carregar versões anteriores</button>
+              <button type="button" id="sync-history-restore">Recuperar revisão</button>
+            </div>
+            <label id="sync-history-preview-label" hidden>Dados da revisão
+              <textarea id="sync-history-preview" rows="6" readonly></textarea>
+            </label>
+          </details>
+        </details>
+      </section>
+    </div>
+  </main>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Navegação da ficha" hidden>
+    <a href="#combate">Combate</a><a href="#pericias">Perícias</a><a href="#registros">Inventário</a>
+    <a href="#habilidades">Habilidades</a><a href="#arquivo">Arquivo</a>
+  </nav>
+  <p id="mobile-live-status" class="sr-only" role="status" hidden></p>
+  <dialog id="lexoh-access" class="review" aria-labelledby="lexoh-access-title">
+    <h2 id="lexoh-access-title">Acesso à ficha de Lexo’h</h2>
+    <form id="sync-auth" class="actions" method="dialog">
+      <label>Senha <input id="sync-password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" id="sync-login" class="accent-button">Entrar</button>
+    </form>
+    <p id="sync-auth-feedback" class="notice" role="status"></p>
+    <div class="actions">
+      <button type="button" id="sync-access-retry" hidden>Tentar acessar novamente</button>
+      <button type="button" id="sync-local-mode">Continuar neste dispositivo</button>
+    </div>
+  </dialog>
+
+  <dialog id="record-editor" aria-labelledby="editor-title">
+    <h2 id="editor-title">Editar registro</h2>
+    <form id="record-form">
+      <div class="fields" id="record-fields"></div>
+      <p id="record-feedback" role="status" hidden></p>
+      <div class="actions">
+        <button type="submit">Salvar registro</button>
+        <button type="button" id="cancel-record">Cancelar</button>
+        <button type="button" id="remove-record" hidden>Excluir registro</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="backup-review" aria-labelledby="backup-title">
+    <h2 id="backup-title">Revisar backup</h2>
+    <p>A ficha atual será preservada no histórico se houver uma versão salva.</p>
+    <pre id="backup-preview" tabindex="0"></pre>
+    <div class="actions"><button type="button" id="apply-backup">Confirmar</button><button type="button" id="cancel-backup">Cancelar</button></div>
+  </dialog>
+  <dialog id="class-dialog" aria-labelledby="class-dialog-title">
+    <h2 id="class-dialog-title"></h2>
+    <p id="class-dialog-summary"></p>
+    <form id="class-form">
+      <div id="class-action-fields"></div>
+      <p id="class-action-result" role="status" hidden></p>
+      <div class="actions"><button id="class-action-apply" type="submit">Confirmar</button><button id="class-action-close" type="button">Fechar</button></div>
+    </form>
+  </dialog>
+  <dialog id="roll-dialog" aria-labelledby="roll-dialog-title">
+    <h2 id="roll-dialog-title">Rolar perícia</h2>
+    <form id="roll-form">
+      <label for="roll-skill">Perícia</label>
+      <select id="roll-skill"></select>
+      <div class="fields">
+        <label>Rolagem <select id="roll-mode"><option value="default">Padrão da ficha</option><option value="normal">Normal</option><option value="advantage">Vantagem</option><option value="disadvantage">Desvantagem</option></select></label>
+        <label>DT (opcional) <input id="roll-dc" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+      </div>
+      <p id="roll-result" role="status" hidden></p>
+      <div class="actions"><button type="submit">Rolar</button><button id="roll-close" type="button">Fechar</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -14,7 +14,13 @@ const shownStats = { defense: 'Defesa', dodge: 'Esquiva', block: 'Bloqueio', bp:
 const countFields = { quantity: 'Quantidade', spaces: 'Espaços por unidade', uses: 'Usos atuais', maximum: 'Usos máximos' };
 
 export function mountNyara(initial, persistence, buildOffline) {
-  let data = normalizeNyara(initial);
+  return mountCharacterSheet(initial, persistence, buildOffline);
+}
+
+export function mountCharacterSheet(initial, persistence, buildOffline, {
+  id, normalize = normalizeNyara, statsFor = generalStats, skillFor = skillState, legacy, setupClass,
+} = {}) {
+  let data = normalize(initial);
   const bindings = [];
   const skillViews = new Map();
   const statViews = new Map();
@@ -22,6 +28,7 @@ export function mountNyara(initial, persistence, buildOffline) {
   let edited;
   let fields;
   let unscheduled = false;
+  const skillControls = new Map();
 
   function set(path, value) {
     const [group, key] = path;
@@ -67,7 +74,7 @@ export function mountNyara(initial, persistence, buildOffline) {
   }
   const level = number('Nível', 1, 15);
   bind(level.input, 'resources', 'level');
-  find('combat-settings').append(level.label);
+  (find('level-slot') ?? find('combat-settings')).append(level.label);
   for (const [key, label] of Object.entries(metricLabels)) {
     const field = number(label, ['lifeMax', 'corruptionMax'].includes(key) ? 1 : 0);
     bind(field.input, 'overrides', key);
@@ -105,7 +112,7 @@ export function mountNyara(initial, persistence, buildOffline) {
 
     function updateSkill() {
       data.skills[id] = {
-        ...skillState(data, id, choices[0]), attribute: select.value, trained: trained.checked,
+        ...skillFor(data, id, choices[0]), attribute: select.value, trained: trained.checked,
         modifier: numberOf(modifier.input), override: numberOf(override.input),
       };
       save();
@@ -113,25 +120,27 @@ export function mountNyara(initial, persistence, buildOffline) {
     }
     for (const control of [select, trained, modifier.input, override.input]) control.addEventListener('change', updateSkill);
     bindings.push(() => {
-      const state = skillState(data, id, choices[0]);
+      const state = skillFor(data, id, choices[0]);
       select.value = state.attribute;
       trained.checked = state.trained;
+      trained.disabled = Boolean(state.mandatory);
       setValue(modifier.input, state.modifier);
       setValue(override.input, state.override);
     });
     skillViews.set(id, total);
+    skillControls.set(id, { select, trained });
   }
 
   function metrics() {
-    const stats = generalStats(data);
+    const stats = statsFor(data);
     for (const [key, view] of statViews) {
-      view.textContent = key === 'speed' ? stats.speed + ' m' : display(stats[key]);
+      view.textContent = key === 'speed' && stats.speed !== null ? stats.speed + ' m' : display(stats[key]);
     }
     for (const [id, view] of skillViews) view.textContent = signed(stats.totals[id]);
     for (const [vital, maximum] of [['life', stats.lifeMax], ['corruption', stats.corruptionMax]]) {
       const value = data.resources[vital];
       find(vital + '-total').textContent = maximum === null ? '' : '/ ' + maximum;
-      find(vital + '-bar').style.width = (value === null || maximum === null ? 0 : Math.min(100, 100 * value / maximum)) + '%';
+      find(vital + '-bar').style.width = (value === null || maximum === null || maximum <= 0 ? 0 : Math.min(100, 100 * value / maximum)) + '%';
     }
     root.toggleAttribute('data-dying', stats.dying);
     root.toggleAttribute('data-corrupt', stats.corruptionPeak);
@@ -141,7 +150,8 @@ export function mountNyara(initial, persistence, buildOffline) {
     find('inventory-total').textContent = used + ' ocupado(s) · ' +
       (free === null ? 'capacidade a informar' : free < 0 ? (-free) + ' acima do limite' : free + ' disponível(is)');
     const first = data.entries.find(entry => entry.kind === 'resource');
-    showMessage('quick-resource', first ? first.name + ' · ' + display(first.uses) + (first.maximum == null ? '' : ' / ' + first.maximum) : '');
+    showMessage('quick-resource', stats.quickResource ?? (first ? first.name + ' · ' + display(first.uses) + (first.maximum == null ? '' : ' / ' + first.maximum) : ''));
+    renderClass?.(data, stats);
   }
 
   function recordView(entry) {
@@ -220,8 +230,8 @@ export function mountNyara(initial, persistence, buildOffline) {
     const entries = data.entries.some(item => item.id === entry.id)
       ? data.entries.map(item => item.id === entry.id ? entry : item) : [...data.entries, entry];
     try {
-      normalizeNyara({ ...data, entries });
-      assertInventoryChange(data.entries, entries, generalStats(data).inventory);
+      normalize({ ...data, entries });
+      assertInventoryChange(data.entries, entries, statsFor(data).inventory);
       data.entries = entries;
       editor.close();
       save();
@@ -241,7 +251,7 @@ export function mountNyara(initial, persistence, buildOffline) {
 
   function save() {
     try {
-      persistence.schedule(normalizeNyara(data));
+      persistence.schedule(normalize(data));
       unscheduled = false;
     } catch (error) {
       unscheduled = true;
@@ -250,8 +260,9 @@ export function mountNyara(initial, persistence, buildOffline) {
   }
 
   function replace(next) {
-    const clean = normalizeNyara(next);
+    const clean = normalize(next);
     if (editor.open) editor.close();
+    renderClass?.reset?.();
     data = clean;
     unscheduled = false;
     for (const update of bindings) update();
@@ -269,7 +280,19 @@ export function mountNyara(initial, persistence, buildOffline) {
       refreshHistory();
     }
   }
-  const refreshHistory = setupNyaraArchive(persistence, () => data, replace, buildOffline);
+  const refreshHistory = setupNyaraArchive(persistence, () => data, replace, buildOffline, { id, normalize, legacy });
+  const renderClass = setupClass?.({
+    read: () => data, skillControls,
+    commit(change) {
+      const next = structuredClone(data);
+      const result = change(next);
+      data = normalize(next);
+      save();
+      for (const update of bindings) update();
+      metrics();
+      return result;
+    },
+  });
   report.replaceSheet = replace;
   setupMobileSheet(panes);
   replace(data);
