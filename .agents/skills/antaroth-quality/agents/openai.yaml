@@ -1,0 +1,4 @@
+interface:
+  display_name: "Qualidade em Antaroth"
+  short_description: "Revisa intenção, comportamento e evidências"
+  default_prompt: "Use $antaroth-quality e revise esta alteração e selecione as verificações."

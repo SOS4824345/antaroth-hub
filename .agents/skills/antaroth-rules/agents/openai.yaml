@@ -1,0 +1,4 @@
+interface:
+  display_name: "Regras de Antaroth"
+  short_description: "Rastreia regras, classes e decisões da mestra"
+  default_prompt: "Use $antaroth-rules e confira a fonte e a versão desta regra."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Direção artística de Antaroth"
+  short_description: "Preserva e evolui a identidade visual de Antaroth"
+  default_prompt: "Use $antaroth-design e revise a direção artística desta ficha."

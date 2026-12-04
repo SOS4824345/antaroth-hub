@@ -1,0 +1,4 @@
+interface:
+  display_name: "Antaroth no celular"
+  short_description: "Valida o uso do hub e das fichas em celulares"
+  default_prompt: "Use $antaroth-mobile e avalie este fluxo no celular."

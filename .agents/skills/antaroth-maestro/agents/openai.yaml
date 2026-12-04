@@ -1,0 +1,4 @@
+interface:
+  display_name: "Antaroth Maestro"
+  short_description: "Coordena o desenvolvimento do Antaroth Hub"
+  default_prompt: "Use $antaroth-maestro para coordenar esta tarefa no Antaroth Hub."

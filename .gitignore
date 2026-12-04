@@ -11,3 +11,30 @@
 # Cache de execução dos testes Python e metadados locais do Supabase CLI.
 __pycache__/
 /supabase/.temp/
+
+# Versione o Maestro e o Kit e mantenha a configuração do conector local.
+!/.codex/
+/.codex/*
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/archivist.toml
+!/.codex/agents/artisan.toml
+!/.codex/agents/architect.toml
+!/.codex/agents/guardian.toml
+!/.codex/agents/inspector.toml
+!/.codex/hooks.json
+!/.codex/hooks/
+/.codex/hooks/*
+!/.codex/hooks/maestro_guard.py
+!/.codex/hooks/test_maestro_guard.py
+!/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/antaroth-maestro/
+!/.agents/skills/antaroth-design/
+!/.agents/skills/antaroth-motion/
+!/.agents/skills/antaroth-rules/
+!/.agents/skills/antaroth-mobile/
+!/.agents/skills/antaroth-data/
+!/.agents/skills/antaroth-quality/

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dados de Antaroth"
+  short_description: "Protege fichas, históricos e dados de jogadores"
+  default_prompt: "Use $antaroth-data e avalie os riscos aos dados desta alteração."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animação em Antaroth"
+  short_description: "Cria movimento expressivo e acessível em Antaroth"
+  default_prompt: "Use $antaroth-motion e avalie o movimento desta interação."
