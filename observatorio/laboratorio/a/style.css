@@ -1,0 +1,405 @@
+.instrument-lab {
+  --instrument-metal: #d1c3a2;
+  --instrument-ink: #ecf0de;
+  --instrument-jade: #b4e0d3;
+  --instrument-surface: #071617;
+  --instrument-type: "Lab Cormorant", Georgia, serif;
+  --lab-accent: #d6f7d6;
+  --lab-rule: #a9ae8987;
+  --lab-dialog-bg: #0c2524;
+  --lab-dialog-radius: 3px;
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--instrument-surface);
+  background-image:
+    radial-gradient(ellipse at 50% 28%, transparent 3%, #05141675 58%, #040e11 86%),
+    url("../../../assets/art/observatorio-abismo.webp");
+  background-size: cover;
+  background-position: center 40%;
+  background-repeat: no-repeat;
+  color: var(--instrument-ink);
+  color-scheme: dark;
+}
+
+.instrument, .instrument * { box-sizing: border-box; }
+
+.instrument {
+  width: min(calc(100% - 3.6rem), 69rem);
+  margin-inline: auto;
+  padding: 1.25rem 0 2rem;
+  font: 400 1rem/1.35 system-ui, sans-serif;
+}
+.instrument :is(h1,h2,p,dl,dd) { margin: 0; }
+
+.instrument-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: .6rem;
+  padding: 0 0 1.02rem;
+  border-bottom: 1px solid #c6b89674;
+}
+.instrument-heading h1 {
+  color: #edf1df;
+  font: 600 clamp(2.25rem, 5vw, 4.1rem)/.97 var(--instrument-type);
+  letter-spacing: -.03em;
+  text-shadow: 0 4px 21px #091817;
+}
+.instrument-heading p {
+  color: #c1dcce;
+  font-size: .79rem;
+  margin-top: .49rem;
+}
+.instrument-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: .45rem .75rem;
+}
+.instrument-controls .demo-mark {
+  color: #d1ddc9;
+  margin: 0;
+  font-size: .72rem;
+}
+
+.instrument :is(.wire-key, .consult-key) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .6rem .88rem;
+  border: 1px solid #b9b09287;
+  border-radius: 2px;
+  min-height: 44px;
+  background: #102120;
+  color: var(--instrument-ink);
+  font: 500 .83rem/1.15 system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 190ms ease, border-color 190ms ease, box-shadow 190ms ease;
+}
+.instrument .wire-key { background: #091919dd; }
+.instrument .wire-key svg { color: var(--instrument-metal); }
+.instrument :is(.wire-key, .consult-key):hover {
+  border-color: #dce2b5;
+  background-color: #23423e;
+  box-shadow: 0 0 16px #adf2cc34;
+}
+.instrument :is(button, a):focus-visible {
+  outline: 2px solid #d6ffea;
+  outline-offset: 4px;
+}
+
+.instrument-deck {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  grid-template: "life optics corruption" auto ". focus ." auto / minmax(0,1fr) min(53vw, 31.8rem) minmax(0,1fr);
+  align-items: center;
+  justify-items: center;
+  padding: .72rem 0 .8rem;
+}
+.instrument-deck::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 22% 0 23%;
+  background:
+    linear-gradient(0deg, #030e0fa8 0 14%, transparent 44% 59%, #0009 90%),
+    linear-gradient(105deg, #55665a 0%, #19342f 7% 31%, #839283 47%, #152c2b 69% 93%, #81907b),
+    #0e2b28;
+  border: 1px solid #b5b28c91;
+  clip-path: polygon(8% 0,92% 0,100% 22%,100% 78%,92% 100%,8% 100%,0 78%,0 22%);
+}
+.instrument-deck::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(22% + 5px) 6px calc(23% + 5px);
+  background: linear-gradient(0deg, #061614 1%, #142c29 13%, #122923 87%, #526b5d 98%);
+  box-shadow: inset 0 3px 10px #040c0e;
+  clip-path: polygon(8% 0,92% 0,100% 23%,100% 77%,92% 100%,8% 100%,0 77%,0 23%);
+}
+
+.optics {
+  position: relative;
+  grid-area: optics;
+  width: 100%;
+  aspect-ratio: 1;
+  isolation: isolate;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.optics:active { cursor: grabbing; }
+.optic-drawing {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 12px 11px #000b);
+}
+.detent-disc, [data-blades] {
+  transform-box: view-box;
+  transform-origin: center;
+}
+.detent-disc {
+  transform: rotate(calc(var(--detent, 0deg) + var(--drag, 0deg)));
+  transition: transform 560ms cubic-bezier(.22,.65,.22,1.14);
+}
+.optics[data-tuning] .detent-disc { transition: none; }
+.lens-glare { transition: translate 210ms ease-out; }
+
+.sight {
+  pointer-events: none;
+  position: absolute;
+  inset: 24% 22% 22%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.sight-seal .character-symbol {
+  --character-symbol-size: clamp(2.35rem, 7vw, 4.7rem);
+  opacity: 1;
+  background: var(--wash);
+  box-shadow: 0 0 20px var(--accent), inset 0 0 12px #0c191a;
+}
+.sight .observed-name {
+  white-space: nowrap;
+  font: 650 clamp(2.3rem, 6vw, 5.55rem)/.9 var(--instrument-type);
+  letter-spacing: -.043em;
+  margin-top: .52rem;
+  text-shadow: 0 2px 0 #050b0c, 0 3px 12px #04090a;
+}
+.sight .observed-class {
+  margin: .4rem 0 0;
+  font-size: clamp(.74rem, 1.45vw, .9rem);
+  color: #eff3e6;
+  text-shadow: 0 3px 8px #010b0b;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: .66rem;
+  min-width: 0;
+  justify-content: center;
+  align-items: stretch;
+  width: min(81%, 12.3rem);
+  color: var(--instrument-jade);
+}
+.rail-life { grid-area: life; }
+.rail-corruption { grid-area: corruption; color: #f7c9c6; }
+.dial-value dt {
+  color: #c8d5c2;
+  font: 550 .82rem/1.25 system-ui, sans-serif;
+  letter-spacing: .035em;
+}
+.rail-life dt { padding-inline-start: .12rem; }
+.dial-value dd {
+  color: currentColor;
+  font: 660 clamp(1.68rem, 3.8vw, 3.55rem)/.95 var(--instrument-type);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+  text-shadow: 0 0 18px #bec6b23e;
+}
+.gauge {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  column-gap: 2px;
+  height: .7rem;
+  border-block: 1px solid #a6ab8d96;
+  padding: 2px 0;
+}
+.gauge span {
+  background: #7183715c;
+  transition: background-color 250ms ease, box-shadow 250ms ease;
+}
+.gauge .energized {
+  background: currentColor;
+  box-shadow: 0 0 5px currentColor;
+}
+
+.focus-control {
+  position: relative;
+  z-index: 1;
+  grid-area: focus;
+  width: max-content;
+  max-width: 100%;
+  margin-top: -3.1rem;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #a8aa87;
+  border-radius: 3px;
+  padding: .32rem;
+  background: linear-gradient(180deg, #253b35, #091717 26% 73%, #2b3c32);
+  box-shadow: 0 6px 12px #000b, inset 0 1px #f0dfab5e;
+}
+.focus-values {
+  display: flex;
+  align-items: stretch;
+  gap: .02rem;
+  padding-inline: .25rem;
+}
+.focus-values > div {
+  display: grid;
+  align-content: center;
+  gap: .14rem;
+  padding-inline: .55rem;
+  border-right: 1px solid #a8aa8759;
+}
+.focus-values > div:last-child { border-right: 0; }
+.focus-values dt { color: #c4dbce; font-size: .67rem; white-space: nowrap; }
+.focus-values dd { color: var(--instrument-ink); font: 650 1.19rem/1 var(--instrument-type); white-space: nowrap; }
+.instrument .consult-key {
+  margin-inline-start: .24rem;
+  background: linear-gradient(180deg, #d3e3bc, #99c0ad 36%, #6f9b8b 94%);
+  border-color: #d4d9b2;
+  color: #092320;
+  font-weight: 690;
+}
+.instrument .consult-key:hover { background: #d6f7d6; }
+
+.tuning-shell {
+  position: relative;
+  width: min(100%, 54rem);
+  margin: .9rem auto 0;
+  padding: .75rem .66rem .66rem;
+  border: 1px solid #a5a98a83;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #6b7e6250, #152b29 12% 77%, #091515 95%);
+  box-shadow: inset 0 0 0 4px #05121294, 0 12px 24px #0006;
+}
+.tuning-shell .tuning-label {
+  padding: 0 .4rem .42rem;
+  color: #c6dcca;
+  font: 550 .71rem/1.2 system-ui, sans-serif;
+}
+.tuning-rail {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .32rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tuning-stop {
+  display: grid;
+  min-width: 0;
+  border: 1px solid #7e937b7f;
+  border-radius: 2px;
+  position: relative;
+}
+.tuning-handle {
+  position: relative;
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .62rem;
+  padding: .39rem .31rem;
+  border: 0;
+  border-radius: 1px;
+  color: #edf1df;
+  background: linear-gradient(165deg, #3f6359, #162c29 54%, #0e201e);
+  font: 650 1.29rem/1 var(--instrument-type);
+}
+button.tuning-handle { cursor: pointer; -webkit-tap-highlight-color: #badfbc44; }
+button.tuning-handle:hover { box-shadow: inset 0 0 0 1px #a5d0b0; }
+.tuning-handle[aria-pressed="true"] {
+  background: linear-gradient(160deg, #a0c9ae, #568770 7%, #315343 28%, #163632 90%);
+  box-shadow: inset 0 2px #e2f8caad, inset 0 -2px #7bada5, 0 0 14px #a2deb346;
+  color: #ffffff;
+  text-shadow: 0 2px 5px #081917;
+}
+.tuning-handle[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  translate: -50%;
+  width: 38%;
+  height: 2px;
+  background: #daf7cd;
+  box-shadow: 0 0 8px #d9f7c7;
+}
+.tuning-handle .character-symbol {
+  --character-symbol-size: 18px;
+  flex: 0 0 18px;
+  opacity: .94;
+}
+.tuning-handle .character-symbol::before { inset: -3px; }
+.tuning-handle .character-symbol::after { inset: 4px; }
+.tuning-handle .character-symbol span { width: 3px; }
+.tuning-pending .tuning-handle {
+  flex-wrap: wrap;
+  gap: .19rem .39rem;
+  background: linear-gradient(175deg, #233d37, #112422);
+  color: #cee0d2;
+}
+.tuning-handle small {
+  display: block;
+  text-align: center;
+  width: 100%;
+  color: #bdcfc2;
+  font: 440 .63rem/1 system-ui, sans-serif;
+}
+
+@media (max-width: 760px) {
+  .instrument { width: min(calc(100% - 2rem), 51rem); }
+  .instrument-deck { grid-template-columns: minmax(0,1fr) min(52vw, 29rem) minmax(0,1fr); }
+  .tuning-rail { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+
+@media (max-width: 530px) {
+  .instrument {
+    width: calc(100% - 1.2rem);
+    padding-top: .85rem;
+    padding-bottom: 1rem;
+  }
+  .instrument-heading {
+    display: grid;
+    align-items: start;
+    gap: .65rem;
+    padding-bottom: .7rem;
+  }
+  .instrument-heading p { max-width: 37ch; }
+  .instrument-controls { justify-content: space-between; }
+  .instrument-deck {
+    grid-template-areas: "optics optics" "life corruption" "focus focus";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    gap: .47rem .7rem;
+    padding: .39rem 0 .56rem;
+  }
+  .instrument-deck::before, .instrument-deck::after {
+    inset: 32% 0 0;
+    clip-path: polygon(5% 0,95% 0,100% 12%,100% 94%,95% 100%,5% 100%,0 94%,0 12%);
+  }
+  .instrument-deck::after { inset: calc(32% + 4px) 4px 4px; }
+  .optics { max-width: min(91%, 367px); }
+  .sight .observed-name { font-size: clamp(2.43rem, 8.4vw, 3.9rem); }
+  .sight .observed-class { margin-top: .18rem; }
+  .sight-seal .character-symbol { --character-symbol-size: clamp(2rem, 9.5vw, 3rem); }
+  .rail {
+    width: 100%;
+    padding: 0 .65rem .27rem;
+    gap: .32rem;
+  }
+  .dial-value dt { font-size: .72rem; }
+  .dial-value dd { font-size: clamp(2rem, 5.7vw, 2.55rem); }
+  .focus-control { margin-top: 0; }
+  .focus-values > div { padding-inline: .35rem; }
+  .focus-values dt { font-size: .62rem; }
+  .focus-values dd { font-size: 1.05rem; }
+  .instrument .consult-key { padding-inline: .55rem; font-size: .8rem; }
+  .tuning-shell { margin-top: .54rem; }
+  .tuning-handle { min-height: 51px; font-size: 1.15rem; gap: .4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instrument *, .instrument *::before, .instrument *::after { animation: none; transition: none; }
+}

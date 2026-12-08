@@ -368,6 +368,23 @@ a { color: inherit; }
   border-top: 1px solid var(--rule);
 }
 
+.observatory-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  margin-inline-end: auto;
+  color: var(--muted);
+  font-size: .75rem;
+  text-underline-offset: .2em;
+}
+
+.observatory-link:hover { color: var(--ink); }
+
+html.observatory-exit body { animation: observatory-dim .34s ease-in both; }
+
+@keyframes observatory-dim { to { opacity: 0; } }
+
 .motion-option {
   display: inline-flex;
   align-items: center;

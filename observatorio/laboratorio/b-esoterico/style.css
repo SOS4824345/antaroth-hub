@@ -1,0 +1,106 @@
+body.esoteric {
+  --lab-accent: #f5def9;
+  --lab-rule: #ddd0eb6b;
+  --lab-nav-bg: #100d1a;
+  --lab-dialog-bg: #211a2e;
+  --lab-field: #171226;
+  --reef-ink: #fbf3fd;
+  --reef-muted: #cfc3da;
+  --reef-line: #e1cbf290;
+  background:
+    radial-gradient(ellipse at 69% 24%, #412d4b9c, transparent 55rem),
+    radial-gradient(ellipse at 19% 64%, #2921398f, transparent 43rem),
+    #100d1a;
+}
+
+.esoteric .reef-main::before {
+  opacity: .1;
+  mask-image: linear-gradient(transparent, #000 35% 77%, transparent);
+}
+
+.esoteric .reef-heading h1 {
+  color: #fbf1fe;
+  text-shadow: 0 2px 21px #13091b;
+}
+
+.esoteric .reef-water {
+  background:
+    radial-gradient(ellipse at 48% 50%, #9e74b322, transparent 36%),
+    radial-gradient(ellipse at 83% 38%, #74477331, transparent 33%);
+}
+
+.esoteric .reef-globe {
+  border-color: color-mix(in srgb, var(--tone) 52%, #efdffc);
+  background:
+    radial-gradient(ellipse 20% 9% at 33% 17%, #fff5ffdc, #ded4f560 53%, transparent 89%),
+    radial-gradient(ellipse 16% 9% at 70% 83%, #f2dcf2af, transparent 91%),
+    radial-gradient(ellipse at 70% 66%, color-mix(in srgb, var(--tone) 64%, transparent), transparent 53%),
+    radial-gradient(circle at 42% 34%, color-mix(in srgb, var(--core) 45%, #685f7b), #1a1426 66%, #aea0c5 94%);
+  box-shadow: inset 0 1px 3px #fff9, inset -2px -3px 8px #e8d6f26b;
+}
+
+.esoteric .reef-globe::before {
+  inset: 6%;
+  border: 0;
+  clip-path: polygon(5% 43%, 35% 12%, 64% 6%, 92% 29%, 100% 55%, 71% 81%, 51% 96%, 15% 83%, 1% 58%);
+  background:
+    linear-gradient(36deg, transparent 0 31%, #efd8ff2f 32%, transparent 33%),
+    linear-gradient(131deg, transparent 48%, #d4baf645 49%, transparent 50%),
+    conic-gradient(from 222deg at 51% 47%, transparent 0 14%, #f3d9f82b 14% 27%, transparent 27% 65%, #f7dcf531 65% 77%, transparent 77%);
+  box-shadow: none;
+}
+
+.esoteric .reef-globe::after {
+  width: 26%;
+  height: 11%;
+  left: 22%;
+  rotate: -30deg;
+  filter: none;
+  clip-path: polygon(1% 55%, 24% 12%, 79% 1%, 100% 37%, 67% 72%, 39% 100%);
+  background: linear-gradient(134deg, #fff3ffda, #eee1fb79 52%, transparent);
+}
+
+.esoteric .reef-organism[aria-pressed="true"] .reef-globe {
+  box-shadow: inset 0 1px 3px #fff9, inset -2px -3px 9px #f4e6faad, inset 3px 0 16px #f2c0f332;
+}
+
+.esoteric .reef-organism-name {
+  color: #fff5fd;
+  text-shadow: 0 2px 5px #110714, 0 1px 11px #110714;
+}
+
+.esoteric .reef-organism[aria-pressed="true"] .reef-organism-name::after {
+  background: #ebd4f3;
+}
+
+.esoteric .reef-spore {
+  color: #e9dfee;
+}
+
+.esoteric .reef-seed {
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 25% 17% at 32% 23%, #ecd3ef88, transparent 80%),
+    radial-gradient(circle at 58% 57%, var(--wash), #1b152b 76%);
+}
+
+.esoteric .reef-readout {
+  background: linear-gradient(180deg, #5442647d, #20172bcc 59%, #191324a1);
+  box-shadow: inset 0 1px #fff3;
+}
+
+.esoteric .reef-stat { --well: #f7e6fc; border-inline-start-color: #decaee6a; }
+.esoteric .reef-stat--corruption { --well: #ffcddd; }
+
+.esoteric .reef-action {
+  border-color: #d0b9e296;
+  background: linear-gradient(180deg, #4c385c, #2b2139);
+  color: #fff6fa;
+}
+
+.esoteric .reef-action:hover { border-color: #f9e0ff; }
+
+.esoteric .reef-action--solid {
+  color: #261b2f;
+  background: linear-gradient(180deg, #fff2fb, #d6b6e5);
+}

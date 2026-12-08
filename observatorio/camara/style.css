@@ -1,0 +1,208 @@
+:is(body.watch-chamber, .watch-surface) {
+  --lab-accent: #f4e5fa;
+  --lab-rule: #d9c6e07a;
+  --lab-dialog-bg: #211a28;
+  --lab-field: #17111e;
+  --reef-serif: "Lab Cormorant", Georgia, serif;
+  --reef-ink: #fbf3fc;
+  --reef-muted: #d1c4da;
+  --reef-line: #dac7e58c;
+  min-height: 100svh;
+  width: 100%;
+  color: var(--reef-ink);
+  color-scheme: dark;
+  font: 1rem/1.45 system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse at 65% 30%, #473051a6, transparent 52rem),
+    radial-gradient(ellipse at 21% 61%, #2b203983, transparent 43rem),
+    #100d16;
+}
+
+:is(.watch-chamber, .watch-surface) .reef-main {
+  min-height: min(850px, 100svh);
+  grid-template-rows: auto minmax(360px, 1fr) auto auto;
+}
+
+:is(.watch-chamber, .watch-surface) .reef-main::before {
+  opacity: .09;
+  mask-image: linear-gradient(transparent, #000 35% 77%, transparent);
+}
+
+:is(.watch-chamber, .watch-surface) .reef-heading {
+  min-height: clamp(175px, 17.6vw, 264px);
+}
+
+:is(.watch-chamber, .watch-surface) .reef-heading h1 {
+  color: #fff5fa;
+  text-shadow: 0 2px 21px #120b19;
+}
+
+:is(.watch-chamber, .watch-surface) .reef-water {
+  background:
+    radial-gradient(ellipse at 52% 48%, #c4a5d61a, transparent 43%),
+    radial-gradient(ellipse at 78% 37%, #946cac24, transparent 39%);
+}
+
+:is(.watch-chamber, .watch-surface) .reef-globe {
+  --prism: color-mix(in srgb, var(--tone) 57%, #f6dff5);
+  border-color: color-mix(in srgb, var(--prism) 68%, #fcf3ff);
+  background:
+    radial-gradient(ellipse 26% 12% at 34% 16%, #fffafff4, #f1deff70 53%, transparent 89%),
+    radial-gradient(ellipse 14% 9% at 69% 82%, #fff4faaf, transparent 92%),
+    radial-gradient(ellipse at 71% 68%, color-mix(in srgb, var(--prism) 52%, transparent), transparent 50%),
+    radial-gradient(ellipse at 30% 36%, #f3dcff2f, transparent 42%),
+    radial-gradient(circle at 43% 36%, color-mix(in srgb, var(--core) 38%, #56485f), #191222 62%, #9b88ab 92%);
+  box-shadow: inset 0 1px 3px #fff9, inset -2px -3px 8px #e8d6f26e;
+}
+
+:is(.watch-chamber, .watch-surface) .reef-globe::before {
+  inset: 6%;
+  border: 0;
+  clip-path: polygon(0 35%, 29% 12%, 63% 4%, 92% 28%, 98% 61%, 70% 87%, 42% 96%, 12% 78%);
+  background:
+    linear-gradient(34deg, transparent 28%, #f9eeff29 29%, transparent 30%),
+    linear-gradient(133deg, transparent 45%, #d4c5fa39 46%, transparent 47%),
+    conic-gradient(from 222deg at 53% 47%, transparent 0 16%, #f3d9f826 16% 28%, transparent 28% 66%, #f7dcf52b 66% 77%, transparent 77%);
+  box-shadow: none;
+}
+
+:is(.watch-chamber, .watch-surface) .reef-globe::after {
+  width: 35%;
+  height: 13%;
+  top: 10%;
+  left: 20%;
+  rotate: -33deg;
+  filter: none;
+  clip-path: polygon(1% 61%, 24% 11%, 76% 1%, 100% 30%, 72% 71%, 35% 100%);
+  background: linear-gradient(130deg, #fffaffea, #e9d9f49b 38%, #b4aefc3e 69%, transparent);
+}
+
+:is(.watch-chamber, .watch-surface) .reef-organism[aria-pressed="true"] .reef-globe {
+  box-shadow: inset 0 1px 3px #fff9, inset -2px -3px 9px #f4e6faad, inset 3px 0 9px #f2c0f335;
+}
+
+:is(.watch-chamber, .watch-surface) .reef-organism-name {
+  text-shadow: 0 2px 5px #110714, 0 1px 11px #110714;
+}
+
+:is(.watch-chamber, .watch-surface) .reef-organism[aria-pressed="true"] .reef-organism-name::after {
+  background: #e9d2f0;
+}
+
+:is(.watch-chamber, .watch-surface) .reef-spore { color: #e7dce9; }
+
+:is(.watch-chamber, .watch-surface) .reef-seed {
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 24% 18% at 32% 24%, #ecd3ef90, transparent 81%),
+    radial-gradient(circle at 56% 55%, var(--wash), #1b1525 77%);
+}
+
+:is(.watch-chamber, .watch-surface) .reef-readout {
+  margin-bottom: .6rem;
+  background: linear-gradient(180deg, #503e6089, #20172bcc 62%, #191324a1);
+}
+
+:is(.watch-chamber, .watch-surface) .reef-stat { --well: #f8e9fc; border-inline-start-color: #decaee6a; }
+:is(.watch-chamber, .watch-surface) .reef-stat--corruption { --well: #ffcddd; }
+
+:is(.watch-chamber, .watch-surface) .reef-action {
+  border-color: #d0b9e29b;
+  background: linear-gradient(180deg, #4c385c, #2b2139);
+  color: #fff6fa;
+}
+
+:is(.watch-chamber, .watch-surface) .reef-action:hover { border-color: #f9e4fa; }
+
+:is(.watch-chamber, .watch-surface) .reef-action--solid {
+  color: #261b2f;
+  background: linear-gradient(180deg, #fff3fb, #d6b6e4);
+}
+
+:is(.watch-chamber, .watch-surface) .reef-action:disabled {
+  cursor: not-allowed;
+  opacity: .64;
+}
+
+.watch-freshness {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .23rem .8rem;
+  padding-inline: clamp(18px, 6vw, 98px);
+  margin-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  font-size: .8rem;
+  color: var(--reef-muted);
+}
+
+.watch-freshness p { margin: 0; }
+
+
+.watch-access {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: max(2rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+.watch-access-content { width: min(100%, 24rem); }
+
+.watch-return {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--reef-muted);
+  text-underline-offset: .24em;
+}
+
+.watch-access h1 {
+  margin: .65rem 0 1.7rem;
+  font: 560 clamp(3.1rem, 12vw, 4.45rem)/.9 var(--reef-serif);
+  letter-spacing: -.028em;
+}
+
+.watch-return:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 3px; }
+
+@media (max-width: 670px) {
+  :is(.watch-chamber, .watch-surface) .reef-main { min-height: auto; grid-template-rows: auto minmax(294px, 1fr) auto auto; }
+  :is(.watch-chamber, .watch-surface) .reef-heading { min-height: 123px; }
+  :is(.watch-chamber, .watch-surface) .reef-readout { margin-bottom: .55rem; }
+  .watch-freshness { margin-top: .15rem; }
+}
+
+@media (min-width: 671px) {
+  :is(.watch-chamber, .watch-surface) #reef-flow {
+    mask-image: radial-gradient(ellipse 54% 56% at 50% 50%, #000 60%, #000b 77%, transparent 100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.watch-chamber, .watch-surface) .reef-organism[aria-pressed="true"] .reef-globe::after {
+    animation: watch-refraction .68s ease-out both;
+  }
+}
+
+@keyframes watch-refraction {
+  from { translate: -12% 15%; opacity: .72; }
+  to { translate: 0 0; opacity: 1; }
+}
+
+.watch-surface #reef-condition {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.watch-sheet-dialog > form {
+  display: flex;
+  justify-content: end;
+}
+.watch-sheet-dialog > form button {
+  min-height: 44px;
+  padding: .45rem .9rem;
+  color: inherit;
+  border: 1px solid #ad94b4;
+  border-radius: .35rem;
+  background: #2b2338;
+  cursor: pointer;
+}
+.watch-sheet-dialog > form button:focus-visible { outline: 2px solid #f4e5fa; outline-offset: 2px; }

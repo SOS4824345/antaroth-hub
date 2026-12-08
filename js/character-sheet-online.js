@@ -11,6 +11,7 @@ export async function openCharacterSheet({ id, normalize, validate, mount, cloud
   const snapshotFor = data => serializeSheetSnapshot({ characterId: id, schemaVersion: 1, data });
   const { local, initial, fault } = await openLocalSheet(id, normalize, snapshotFor, status => report(status));
   let pilot;
+  let cloud;
   let cached;
   let pilotError;
 
@@ -19,7 +20,7 @@ export async function openCharacterSheet({ id, normalize, validate, mount, cloud
       const [{ createCharacterPilot }, { createCharacterCloud }, { createCharacterSyncStore }] = await Promise.all([
         import('./eblis-sync.js'), import('./eblis-cloud-api.js'), import('./eblis-sync-store.js'),
       ]);
-      const cloud = createCharacterCloud(cloudConfig, {
+      cloud = createCharacterCloud(cloudConfig, {
         characterId: id, identifier: id + '@antaroth.invalid', validateDocument: validate,
       });
       pilot = createCharacterPilot(cloud, {
@@ -47,6 +48,11 @@ export async function openCharacterSheet({ id, normalize, validate, mount, cloud
       : initial ? 'Ficha salva neste dispositivo.' : 'As alterações serão salvas neste dispositivo.' });
   document.querySelector('#sync-not-configured').hidden = Boolean(cloudConfig);
   pilot?.mount();
+  if (pilot && cloudConfig.communications === true) {
+    import('./character-comms.js').then(module => module.mountCharacterComms(cloud)).catch(() => {
+      // As mensagens não interferem na abertura nem no salvamento da ficha.
+    });
+  }
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register(new URL('eblis-offline-worker.js', root)).catch(() => {

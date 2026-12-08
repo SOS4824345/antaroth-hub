@@ -1,0 +1,141 @@
+.watch-sheet-dialog {
+  width: min(46rem, calc(100% - 1.5rem));
+  max-height: min(92dvh, 60rem);
+  padding: clamp(.8rem, 3vw, 1.65rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  background: #161520;
+  color: #f7eff4;
+  border: 1px solid #ad94b4;
+  border-radius: .5rem;
+  color-scheme: dark;
+}
+
+.watch-sheet-dialog::backdrop { background: #090711cc; }
+
+.watch-sheet-content {
+  --sheet-tone: color-mix(in srgb, var(--accent, #e7c5ed) 72%, #fff);
+  --sheet-rule: color-mix(in srgb, var(--sheet-tone) 38%, transparent);
+  --sheet-muted: color-mix(in srgb, var(--sheet-tone) 82%, #c6bbc7);
+  --sheet-heading: "Lab Cormorant", Georgia, serif;
+  min-width: 0;
+  padding-block: .35rem .85rem;
+  overflow-wrap: anywhere;
+  font: .9rem/1.5 system-ui, sans-serif;
+}
+
+.watch-sheet-content :is(h2, h3, h4, p, dl, dd, ul) { margin: 0; }
+
+.watch-sheet-identity {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: .85rem .35rem;
+  border-block-end: 1px solid var(--sheet-rule);
+}
+
+.watch-sheet-identity .character-symbol {
+  flex: none;
+  --character-symbol-size: 2.35rem;
+}
+
+.watch-sheet-identity h2 {
+  font: 650 clamp(2.7rem, 6.8vw, 4rem)/.9 var(--sheet-heading);
+  letter-spacing: -.025em;
+}
+
+.watch-sheet-identity p {
+  color: var(--sheet-muted);
+  font-size: .88rem;
+  margin-top: .3rem;
+}
+
+.watch-sheet-content .watch-sheet-condition {
+  white-space: pre-wrap;
+  color: var(--sheet-tone);
+  padding: .62rem .4rem 0;
+}
+
+.watch-sheet-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 94px), 1fr));
+  align-items: start;
+  gap: .55rem .75rem;
+  padding: .62rem .25rem;
+}
+
+.watch-sheet-metrics > div { min-width: 0; }
+
+.watch-sheet-metrics dt {
+  color: var(--sheet-muted);
+  font-size: .78rem;
+}
+
+.watch-sheet-metrics dd {
+  font-weight: 600;
+  color: var(--sheet-tone);
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-sheet-vitals {
+  border-block-end: 1px solid var(--sheet-rule);
+  padding: .85rem .35rem;
+}
+
+.watch-sheet-vitals dd {
+  font: 650 clamp(1.46rem, 3vw, 1.9rem)/1.2 var(--sheet-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-sheet-section {
+  padding-inline: .35rem;
+  border-block-end: 1px solid var(--sheet-rule);
+}
+
+.watch-sheet-section summary {
+  min-height: 44px;
+  display: list-item;
+  align-content: center;
+  color: var(--sheet-tone);
+  cursor: pointer;
+  font: 650 1.35rem/1.2 var(--sheet-heading);
+}
+
+.watch-sheet-section summary:focus-visible {
+  outline: 2px solid var(--sheet-tone);
+  outline-offset: 2px;
+}
+
+.watch-sheet-section > p { padding-block: .1rem .8rem; white-space: pre-wrap; }
+.watch-sheet-section h4 { color: var(--sheet-tone); font-size: .93rem; }
+
+.watch-sheet-records { list-style: none; padding: 0 0 .55rem; }
+.watch-sheet-records > li { border-inline-start: 1px solid var(--sheet-rule); padding: .35rem .65rem; }
+.watch-sheet-records > li + li { margin-top: .52rem; }
+.watch-sheet-records p { white-space: pre-wrap; }
+.watch-sheet-records .watch-sheet-metrics { padding-block: .35rem .15rem; }
+
+.watch-sheet-skills {
+  width: 100%;
+  margin-bottom: .65rem;
+  border-collapse: collapse;
+  font-size: .86rem;
+}
+
+.watch-sheet-skills :is(th, td) {
+  padding: .38rem .28rem;
+  text-align: start;
+  border-bottom: 1px solid var(--sheet-rule);
+}
+
+.watch-sheet-skills thead th { color: var(--sheet-muted); font-size: .75rem; }
+.watch-sheet-skills tbody th { font-weight: 500; }
+.watch-sheet-skills td:last-child { color: var(--sheet-tone); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 480px) {
+  .watch-sheet-identity { gap: .78rem; }
+  .watch-sheet-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem .42rem; }
+  .watch-sheet-skills { font-size: .78rem; }
+  .watch-sheet-skills :is(th, td) { padding-inline: .2rem; }
+}

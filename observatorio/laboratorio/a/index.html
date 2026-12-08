@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071516">
+  <title>Instrumento abissal · Observatório</title>
+  <link rel="stylesheet" href="../experimento.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./scene.js"></script>
+</head>
+<body class="instrument-lab">
+  <div data-lab-nav></div>
+  <main class="instrument" id="instrument" data-theme="sangue">
+    <header class="instrument-heading">
+      <div>
+        <h1>Instrumento abissal</h1>
+        <p id="tuning-help">Arraste a lente ou escolha um selo para sintonizar.</p>
+      </div>
+      <div class="instrument-controls">
+        <p class="demo-mark">Dados fictícios</p>
+        <button class="wire-key" type="button" data-open-comms>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
+            <path d="M3.5 6.5h17v11h-17zm0 0 8.5 6.5 8.5-6.5M3.5 17.5l5.2-4m11.8 4-5.2-4" stroke="currentColor" stroke-width="1.05"/>
+          </svg>
+          Comunicações
+        </button>
+      </div>
+    </header>
+
+    <div class="instrument-deck">
+      <div class="rail rail-life">
+        <dl class="dial-value">
+          <div>
+            <dt>Vida</dt>
+            <dd data-readout="life">—</dd>
+          </div>
+        </dl>
+        <div class="gauge" aria-hidden="true"></div>
+      </div>
+
+      <section class="optics" aria-label="Lente de observação" aria-describedby="tuning-help">
+        <svg class="optic-drawing" viewBox="0 0 620 620" aria-hidden="true">
+          <defs>
+            <linearGradient id="casing" x1="0%" y1="0%" x2="86%" y2="90%">
+              <stop stop-color="#d3c9a0"/>
+              <stop offset=".15" stop-color="#557470"/>
+              <stop offset=".28" stop-color="#b5b58e"/>
+              <stop offset=".33" stop-color="#293d36"/>
+              <stop offset=".59" stop-color="#142b29"/>
+              <stop offset=".8" stop-color="#777561"/>
+              <stop offset=".93" stop-color="#42605c"/>
+              <stop offset="1" stop-color="#d6b77f"/>
+            </linearGradient>
+            <linearGradient id="bevel" x1="0%" y1="70%" x2="80%" y2="17%">
+              <stop stop-color="#9c9070"/>
+              <stop offset=".27" stop-color="#1a2e28"/>
+              <stop offset=".66" stop-color="#051918"/>
+              <stop offset=".86" stop-color="#a6b2a0"/>
+              <stop offset="1" stop-color="#b8a279"/>
+            </linearGradient>
+            <linearGradient id="blade" x1="0%" y1="100%" x2="100%" y2="8%">
+              <stop stop-color="#20322d"/>
+              <stop offset=".45" stop-color="#0b1616"/>
+              <stop offset=".79" stop-color="#274846"/>
+              <stop offset="1" stop-color="#749391"/>
+            </linearGradient>
+            <radialGradient id="medium" cx="40%" cy="22%" r="78%">
+              <stop stop-color="#a9e8d1" stop-opacity=".62"/>
+              <stop offset=".32" stop-color="#37837b" stop-opacity=".2"/>
+              <stop offset=".76" stop-color="var(--wash)" stop-opacity=".87"/>
+              <stop offset=".96" stop-color="#060e10"/>
+            </radialGradient>
+            <radialGradient id="pupil">
+              <stop stop-color="#02090c"/>
+              <stop offset=".82" stop-color="#091719"/>
+              <stop offset=".98" stop-color="var(--wash)"/>
+              <stop offset="1" stop-color="var(--accent)"/>
+            </radialGradient>
+            <radialGradient id="reflection">
+              <stop stop-color="#faffef" stop-opacity=".97"/>
+              <stop offset=".17" stop-color="#affde8" stop-opacity=".64"/>
+              <stop offset=".51" stop-color="#adfff0" stop-opacity=".24"/>
+              <stop offset="1" stop-color="#abffed" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="glass-mask"><circle cx="310" cy="310" r="212"/></clipPath>
+            <clipPath id="blade-mask"><circle cx="310" cy="310" r="208"/></clipPath>
+            <filter id="brass-grain" x="0%" y="0%" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2" seed="18"/>
+              <feColorMatrix type="saturate" values="0"/>
+              <feBlend in="SourceGraphic" mode="soft-light"/>
+              <feComposite in2="SourceGraphic" operator="in"/>
+            </filter>
+            <pattern id="glass-lines" width="5" height="5" patternUnits="userSpaceOnUse">
+              <path d="M0 1h5" stroke="#e3fff0" stroke-opacity=".16"/>
+            </pattern>
+          </defs>
+
+          <circle cx="310" cy="310" r="300" fill="#04090a" stroke="#655e47" stroke-width="1.5"/>
+          <circle cx="310" cy="310" r="294" fill="url(#casing)" stroke="#aca482" stroke-width="2" filter="url(#brass-grain)"/>
+          <circle cx="310" cy="310" r="284" fill="#101d1c" stroke="#111410" stroke-width="2"/>
+          <circle cx="310" cy="310" r="280" fill="url(#bevel)" stroke="#999273" stroke-width=".7"/>
+          <circle cx="310" cy="310" r="267" fill="#173230" stroke="#9f9b79" stroke-width="1.2"/>
+          <circle cx="310" cy="310" r="263" fill="none" stroke="#c9dec1" stroke-opacity=".46" stroke-width=".8"/>
+          <g class="detent-disc" data-ticks></g>
+          <circle cx="310" cy="310" r="235" fill="#0a1716" stroke="#262e24" stroke-width="7"/>
+          <circle cx="310" cy="310" r="230" fill="none" stroke="url(#casing)" stroke-width="10" filter="url(#brass-grain)"/>
+          <circle cx="310" cy="310" r="222" fill="#030c0b" stroke="#65908a" stroke-width="2"/>
+          <circle cx="310" cy="310" r="214" fill="#0a2423" stroke="#9aab8c" stroke-width="3"/>
+          <g clip-path="url(#blade-mask)">
+            <circle cx="310" cy="310" r="212" fill="url(#pupil)"/>
+            <g data-blades></g>
+          </g>
+          <g clip-path="url(#glass-mask)">
+            <circle cx="310" cy="310" r="212" fill="url(#medium)"/>
+            <circle cx="310" cy="310" r="212" fill="url(#glass-lines)" opacity=".27"/>
+            <path d="M104 295c23-129 115-189 209-196 117-8 180 54 209 138-62-72-128-110-208-104-93 6-163 60-210 162Z" fill="url(#reflection)" opacity=".21"/>
+            <g class="lens-glare">
+              <ellipse cx="259" cy="164" rx="134" ry="48" transform="rotate(-19 259 164)" fill="url(#reflection)" opacity=".56"/>
+              <ellipse cx="363" cy="458" rx="106" ry="39" transform="rotate(-18 363 458)" fill="url(#reflection)" opacity=".31"/>
+              <path d="M166 203a183 183 0 0 1 259-41M421 482a195 195 0 0 0 78-89" stroke="#bcebdc" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".37"/>
+            </g>
+            <circle cx="310" cy="310" r="199" stroke="#a0d6c0" stroke-opacity=".44" stroke-width="1.6" fill="none"/>
+          </g>
+          <path d="M293 21h34l-5 18-12 10-12-10Z" fill="url(#casing)" stroke="#e4d8b3"/>
+          <path d="M310 48l-5-9h10Z" fill="#f2ddae"/>
+          <g data-bolts></g>
+        </svg>
+
+        <div class="sight">
+          <div class="sight-seal" data-instrument-seal aria-hidden="true"></div>
+          <p class="observed-name" data-readout="name">Eblis</p>
+          <p class="observed-class" data-readout="class"></p>
+        </div>
+      </section>
+
+      <div class="rail rail-corruption">
+        <dl class="dial-value">
+          <div>
+            <dt>Corrupção</dt>
+            <dd data-readout="corruption">—</dd>
+          </div>
+        </dl>
+        <div class="gauge" aria-hidden="true"></div>
+      </div>
+
+      <div class="focus-control">
+        <dl class="focus-values">
+          <div><dt>Defesa</dt><dd data-readout="defense">—</dd></div>
+          <div><dt>Estado geral</dt><dd data-readout="condition">—</dd></div>
+        </dl>
+        <button class="consult-key" type="button" data-open-sheet>Consultar ficha</button>
+      </div>
+    </div>
+
+    <div class="tuning-shell">
+      <h2 class="tuning-label" id="tuning-label">Seletor de personagens</h2>
+      <ul class="tuning-rail" data-tuning-rail aria-labelledby="tuning-label"></ul>
+    </div>
+  </main>
+</body>
+</html>

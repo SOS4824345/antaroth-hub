@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080607">
+  <title>Observatório · As Torres de Antaroth</title>
+  <link rel="stylesheet" href="../../../css/observatorio.css">
+  <link rel="stylesheet" href="../../../css/themes.css">
+  <link rel="stylesheet" href="../../../css/character-symbol.css">
+  <link rel="stylesheet" href="./referencia.css">
+  <link rel="stylesheet" href="./interior.css">
+  <script type="module" src="./referencia.js"></script>
+</head>
+<body>
+  <main data-phase="surface">
+    <section class="surface chamber" id="superficie" aria-labelledby="surface-title">
+      <header class="chamber-bar">
+        <div class="chamber-wordmark">
+          <span class="chamber-emblem" aria-hidden="true"></span>
+          <div><strong>Observatório</strong><small>As Torres de Antaroth</small></div>
+        </div>
+        <nav aria-label="Navegação do Observatório">
+          <a href="#consulta" data-chamber-jump>Personagens</a>
+          <a href="#comunicacoes" data-chamber-jump>Comunicações</a>
+        </nav>
+        <a id="return-eye" href="../../"><span aria-hidden="true">↶</span> <span>Voltar ao Despertar</span></a>
+      </header>
+
+      <div class="chamber-body">
+        <div class="chamber-intro">
+          <div>
+            <p class="chamber-overline">Área da mestra</p>
+            <h2 id="surface-title" tabindex="-1">Câmara de observação</h2>
+          </div>
+          <span class="chamber-badge">Demonstração · Dados fictícios</span>
+        </div>
+
+        <noscript><p>Ative o JavaScript para explorar a seleção e as comunicações demonstrativas.</p></noscript>
+
+        <div class="chamber-layout" id="consulta" tabindex="-1">
+          <section class="chamber-roster" aria-labelledby="roster-title">
+            <h3 id="roster-title">Personagens</h3>
+            <ul class="roster-list" id="roster"></ul>
+          </section>
+
+          <section class="chamber-focus" id="chamber-focus" aria-labelledby="focus-name">
+            <div class="chamber-light" aria-hidden="true"></div>
+            <div class="focus-seal" aria-hidden="true">
+              <img class="focus-lens" src="../../../assets/art/observatorio-lente.webp" width="736" height="736" alt="" loading="lazy" decoding="async">
+              <div class="focus-orbit"><span class="character-symbol"><span></span></span></div>
+            </div>
+            <div class="focus-content">
+              <p class="chamber-overline">Em observação</p>
+              <h3 id="focus-name" tabindex="-1">Eblis</h3>
+              <p class="focus-class" id="focus-class"></p>
+              <p class="focus-condition"><span aria-hidden="true"></span><span id="focus-condition"></span></p>
+              <dl class="focus-stats" id="focus-stats"></dl>
+              <div class="focus-actions" role="group" aria-label="Ações da mestra">
+                <button class="chamber-primary" type="button" id="open-sample">Consultar ficha <span aria-hidden="true">↗</span></button>
+                <button class="chamber-secondary" type="button" id="write-sample">Escrever aviso</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="chamber-comms" id="comunicacoes" aria-labelledby="comms-title">
+          <div class="comms-editor">
+            <h3 id="comms-title" tabindex="-1">Comunicações</h3>
+            <p class="comms-note">Os avisos ficam nesta sessão de demonstração.</p>
+            <form id="comms-form">
+              <div class="comms-fields">
+                <label>Tipo
+                  <select id="notice-type">
+                    <option value="general">Aviso geral</option>
+                    <option value="individual">Aviso individual</option>
+                    <option value="reminder">Lembrete</option>
+                  </select>
+                </label>
+                <label id="notice-target-field" hidden>Destinatário <select id="notice-target" disabled></select></label>
+              </div>
+              <label>Mensagem <textarea id="notice-body" rows="2" required maxlength="360"></textarea></label>
+              <button class="chamber-secondary" type="submit">Adicionar à sessão <span aria-hidden="true">↗</span></button>
+            </form>
+            <p class="sr-only" id="notice-status" role="status"></p>
+          </div>
+          <div class="comms-board">
+            <h4>Mensagens da sessão</h4>
+            <ul id="notice-list"></ul>
+          </div>
+        </section>
+      </div>
+
+      <dialog class="chamber-dialog" id="sample-sheet" aria-labelledby="sample-name">
+        <p class="chamber-overline">Consulta de exemplo</p>
+        <h3 id="sample-name"></h3>
+        <p id="sample-summary"></p>
+        <dl class="focus-stats" id="sample-stats"></dl>
+        <form method="dialog"><button class="chamber-secondary" autofocus>Fechar consulta</button></form>
+      </dialog>
+    </section>
+
+  </main>
+</body>
+</html>

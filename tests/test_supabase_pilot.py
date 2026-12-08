@@ -321,7 +321,8 @@ class SupabasePilotTest(unittest.TestCase):
             insert into antaroth_private.sheet_read_grants (reader_id, character_id)
             values ('{visitor_id}', 'eblis');
         """)
-        self.assertEqual(len(local.api(eblis_history, token=visitor_token)[1]), 3)
+        self.assertEqual(local.api(eblis_history, token=visitor_token), (200, []))
+        self.assertEqual(local.api(eblis_route, token=visitor_token), (200, []))
         self.assertEqual(write(operation(3, eblis("Sessão de leitura"), "save"), visitor_token)[0], 403)
         local.sql(f"""
             delete from antaroth_private.sheet_read_grants where reader_id = '{visitor_id}';

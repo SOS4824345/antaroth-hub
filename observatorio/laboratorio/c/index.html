@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071215">
+  <title>Santuário de vigilância · Observatório</title>
+  <link rel="stylesheet" href="../experimento.css">
+  <link rel="stylesheet" href="../../../css/themes.css">
+  <link rel="stylesheet" href="../../../css/character-symbol.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./scene.js"></script>
+</head>
+<body class="sanctuary">
+  <div data-lab-nav></div>
+  <main class="watch">
+    <header class="watch-heading">
+      <h1>Santuário de vigilância</h1>
+      <p>Escolha um selo para observar o personagem.</p>
+    </header>
+
+    <section class="watch-scene" aria-label="Selos dos personagens">
+      <svg class="watch-floor" viewBox="0 0 1000 550" preserveAspectRatio="none" aria-hidden="true">
+        <path class="survey" d="M500 102V536 M500 105 85 501 M500 105 915 501 M500 105 287 530 M500 105 713 530 M128 459H872 M214 378H786 M296 300H704 M355 245H645 M395 206H605"/>
+        <path class="causeway" d="M477 113 387 530h226l-90-417M487 121 452 520h96l-35-399"/>
+        <ellipse class="ring-wide" cx="500" cy="419" rx="371" ry="80"/>
+        <ellipse class="ring-wide" cx="500" cy="419" rx="348" ry="68"/>
+        <ellipse class="ring-core" cx="500" cy="434" rx="87" ry="29"/>
+        <ellipse class="ring-core" cx="500" cy="434" rx="61" ry="20"/>
+        <path class="relay" id="relay" pathLength="1"/>
+        <path class="relay-echo" id="relay-echo" pathLength="1"/>
+        <ellipse class="relay-wave" cx="500" cy="434" rx="87" ry="29"/>
+      </svg>
+
+      <ul class="watch-stations">
+        <li class="station station--eblis">
+          <button class="station-control" type="button" data-observe="eblis" aria-pressed="true">
+            <span class="station-object" aria-hidden="true"></span>
+            <span class="station-name">Eblis</span>
+          </button>
+        </li>
+        <li class="station station--nyara">
+          <button class="station-control" type="button" data-observe="nyara" aria-pressed="false">
+            <span class="station-object" aria-hidden="true"></span>
+            <span class="station-name">Nyara</span>
+          </button>
+        </li>
+        <li class="station station--lexoh">
+          <button class="station-control" type="button" data-observe="lexoh" aria-pressed="false">
+            <span class="station-object" aria-hidden="true"></span>
+            <span class="station-name">Lexo’h</span>
+          </button>
+        </li>
+        <li class="station station--future station--nacht">
+          <span class="station-object" aria-hidden="true"></span>
+          <span class="station-name">Nacht</span>
+          <span class="station-note">Em preparo</span>
+        </li>
+        <li class="station station--future station--becky">
+          <span class="station-object" aria-hidden="true"></span>
+          <span class="station-name">Becky</span>
+          <span class="station-note">Em preparo</span>
+        </li>
+        <li class="station station--future station--luccis">
+          <span class="station-object" aria-hidden="true"></span>
+          <span class="station-name">Luccis</span>
+          <span class="station-note">Em preparo</span>
+        </li>
+      </ul>
+
+      <div class="watch-altar" aria-hidden="true"><span id="altar-seal"></span></div>
+      <span class="watch-label">Dados fictícios</span>
+    </section>
+
+    <section class="watch-reading" aria-label="Leitura do personagem">
+      <div class="reading-person">
+        <h2 id="watch-name" class="reading-name">Eblis</h2>
+        <p id="watch-condition" class="reading-condition"></p>
+      </div>
+      <dl id="watch-metrics" class="reading-metrics">
+        <div class="reading-metric reading-metric--life">
+          <dt>Vida</dt><dd><span id="watch-life"></span><span aria-hidden="true" class="reading-scale"></span></dd>
+        </div>
+        <div class="reading-metric reading-metric--corruption">
+          <dt>Corrupção</dt><dd><span id="watch-corruption"></span><span aria-hidden="true" class="reading-scale"></span></dd>
+        </div>
+        <div class="reading-metric reading-metric--defense">
+          <dt>Defesa</dt><dd><span id="watch-defense"></span><span aria-hidden="true" class="reading-scale"></span></dd>
+        </div>
+      </dl>
+      <div class="reading-actions">
+        <button type="button" data-open-sheet>Consultar ficha</button>
+        <button type="button" data-open-comms>Comunicações</button>
+      </div>
+    </section>
+    <noscript><p class="watch-no-script">Ative o JavaScript para explorar os selos e consultar as fichas de exemplo.</p></noscript>
+  </main>
+</body>
+</html>

@@ -12,6 +12,7 @@ let report = () => {};
 const { initial, fault, local } = await openLocalSheet(id, normalizeEblis, elementSnapshot, status => report(status));
 
 let pilot;
+let cloud;
 let cached;
 let pilotError;
 if (eblisCloudConfig) {
@@ -19,7 +20,8 @@ if (eblisCloudConfig) {
     const [{ createEblisPilot }, { createEblisCloud }] = await Promise.all([
       import('./eblis-sync.js'), import('./eblis-cloud-api.js'),
     ]);
-    pilot = createEblisPilot(createEblisCloud(eblisCloudConfig), {
+    cloud = createEblisCloud(eblisCloudConfig);
+    pilot = createEblisPilot(cloud, {
       local,
       readLocal: () => loadSheet(id),
       replace: data => report.replaceSheet?.(data),
@@ -42,6 +44,11 @@ report(cached?.cached ? { state: 'ready', message: 'Cópia vinculada neste dispo
   { state: 'saved', message: 'Ficha salva neste navegador.' } :
   { state: 'ready', message: 'Ficha pronta para preencher. As alterações serão salvas neste navegador.' });
 pilot?.mount();
+if (pilot && eblisCloudConfig.communications === true) {
+  import('./character-comms.js').then(module => module.mountCharacterComms(cloud)).catch(() => {
+    // As mensagens não interferem na abertura nem no salvamento da ficha.
+  });
+}
 if (pilotError) {
   const message = document.querySelector('#archive-feedback');
   message.textContent = 'Não foi possível iniciar a sincronização. A ficha local continua disponível.';

@@ -1,0 +1,71 @@
+:root {
+  color-scheme: dark;
+  background: #07151a;
+  color: #e2f2e9;
+  --steel: #78a29b;
+  --line: #426761;
+  --dim: #b8ccc4;
+  --display: "Lab Cormorant", Georgia, serif;
+}
+.lab-index {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 82% 0, #274e49ab, transparent 38rem);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+.lab-index-main {
+  width: min(100% - 2rem, 58rem);
+  margin-inline: auto;
+  padding: max(1.05rem, env(safe-area-inset-top)) 0 3rem;
+}
+.lab-index-header > a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--dim);
+  text-underline-offset: .25em;
+  font-size: .82rem;
+}
+.lab-index-header > div { padding: clamp(1.1rem, 4vw, 2.5rem) 0 1.5rem; }
+.lab-index h1 {
+  font: 650 clamp(2.7rem, 8vw, 6rem)/.91 var(--display);
+  letter-spacing: -.049em;
+  margin: 0;
+  max-width: 9em;
+}
+.lab-index-header p { color: var(--dim); margin: .8rem 0 0; font-size: .88rem; }
+.lab-index-paths { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.lab-index-paths li { border-bottom: 1px solid var(--line); }
+.lab-index-paths a {
+  display: grid;
+  grid-template-columns: 4.4rem minmax(0,1fr) auto;
+  align-items: center;
+  gap: .9rem;
+  position: relative;
+  color: inherit;
+  padding: .95rem .65rem;
+  text-decoration: none;
+}
+.lab-index-paths a:hover { background: #7ab7a71a; }
+.lab-index :focus-visible { outline: 2px solid #abe8d4; outline-offset: 3px; }
+.lab-index-paths strong { display: block; font: 650 clamp(1.6rem, 5vw, 2.35rem)/1 var(--display); }
+.lab-index-paths small { display: block; color: var(--dim); font-size: .8rem; margin-top: .27rem; }
+.lab-index-mark {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 3rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  font: 650 1.28rem/1 var(--display);
+  border: 1px solid var(--steel);
+}
+.mark-a { border-radius: 50%; outline: 1px dotted #91b3ae; outline-offset: 3px; box-shadow: inset 0 0 0 4px #305854; }
+.mark-b { border-radius: 43% 59% 51% 53%; background: radial-gradient(circle at 29% 20%, #a0ded06a, #153e41 55%, #0b191e); }
+.mark-c { clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); background: linear-gradient(45deg,#192a32 30%,#56716a 60%,#10252d); outline: 0; }
+.lab-index-arrow { font-size: 1.12rem; color: #afd5c4; }
+.lab-index-reference .lab-index-mark { border-style: dotted; border-radius: 50%; }
+@media (max-width: 450px) {
+  .lab-index-paths a { grid-template-columns: 2.8rem minmax(0,1fr) auto; gap: .65rem; padding-inline: .28rem; }
+  .lab-index-mark { width: 1.95rem; }
+}

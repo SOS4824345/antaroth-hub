@@ -364,13 +364,16 @@ export function createCharacterCloud(config, {
     }
   }
 
-  async function authorized(path, expected, options) {
+  async function authorized(path, expected, options, signal) {
     synchronize();
     const scope = lifecycle;
     const first = await getSession(expected, scope);
     const run = async current => {
       checkAccount(expected, scope);
-      const result = await request(data.url + path, { ...options, token: current.access, signal: scope.signal });
+      if (signal?.aborted) throw changed();
+      const cancellation = signal && typeof AbortSignal.any === 'function' ? AbortSignal.any([scope.signal, signal]) : scope.signal;
+      const result = await request(data.url + path, { ...options, token: current.access, signal: cancellation });
+      if (signal?.aborted) throw changed();
       checkAccount(expected, scope);
       return result;
     };
@@ -432,6 +435,15 @@ export function createCharacterCloud(config, {
       } catch {
         throw new CloudError('REVOCATION_UNCONFIRMED', 'A sessão foi encerrada neste dispositivo. Não foi possível confirmar o encerramento no servidor.');
       }
+    },
+
+    messages(expected = state.accountId, signal) {
+      return authorized('/rpc/antaroth_comms_inbox', expected, { body: { p_character_id: characterId } }, signal);
+    },
+
+    confirmMessage(messageId, expected = state.accountId, signal) {
+      if (!uuid.test(messageId)) throw invalidResponse();
+      return authorized('/rpc/antaroth_comms_read', expected, { body: { p_character_id: characterId, p_id: messageId } }, signal);
     },
 
     async read(expected = state.accountId) {

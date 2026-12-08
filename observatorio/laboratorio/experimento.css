@@ -1,0 +1,110 @@
+@import url("../../css/themes.css");
+@import url("../../css/character-symbol.css");
+
+@font-face {
+  font-family: "Lab Cormorant";
+  src: url("../../assets/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+:where([hidden]) { display: none !important; }
+.lab-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-lab-nav] { position: relative; z-index: 6; }
+.experiment-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 .46rem;
+  min-height: 51px;
+  padding: env(safe-area-inset-top) max(.8rem, env(safe-area-inset-right)) 0 max(.8rem, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--lab-rule, #a7c9bf46);
+  color: var(--lab-nav-ink, #dcebe1);
+  background: var(--lab-nav-bg, #061719);
+  font: 600 .74rem/1.15 system-ui, sans-serif;
+}
+.experiment-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: .43rem;
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: .25em;
+}
+.experiment-nav a:is([aria-current="page"], :hover) { text-decoration: underline; }
+.experiment-nav a[aria-current="page"] { color: var(--lab-accent, #a1f0d9); }
+.experiment-nav a:last-child { margin-inline-start: auto; }
+.experiment-nav a:focus-visible, .lab-dialog :focus-visible { outline: 2px solid var(--lab-accent, #a1f0d9); outline-offset: -2px; }
+
+.lab-dialog {
+  box-sizing: border-box;
+  width: min(100% - 1.25rem, 34rem);
+  max-height: 89dvh;
+  padding: clamp(.9rem, 3vw, 1.35rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--lab-rule, #708981);
+  border-radius: var(--lab-dialog-radius, .35rem);
+  color-scheme: dark;
+  color: var(--lab-dialog-ink, #e5f3e8);
+  background: var(--lab-dialog-bg, #10272b);
+  box-shadow: 0 1.1rem 4rem #000b;
+  font: .92rem/1.45 system-ui, sans-serif;
+}
+.lab-dialog::backdrop { background: #02090dbf; }
+.lab-dialog-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: .65rem;
+  align-items: center;
+  border-bottom: 1px solid var(--lab-rule, #708981);
+  padding-bottom: .35rem;
+}
+.lab-dialog h2, .lab-dialog h3 { font-family: "Lab Cormorant", Georgia, serif; font-weight: 650; margin: 0; }
+.lab-dialog h2 { font-size: clamp(1.75rem, 5vw, 2.7rem); line-height: 1; }
+.lab-dialog h3 { font-size: 1.48rem; }
+.lab-dialog button, .lab-dialog :is(select, textarea) {
+  min-height: 44px;
+  border: 1px solid var(--lab-rule, #708981);
+  border-radius: .25rem;
+  color: inherit;
+  background: var(--lab-field, #091d20);
+  font: inherit;
+}
+.lab-dialog button { min-width: 44px; padding: .43rem .75rem; cursor: pointer; }
+.lab-dialog button:hover { border-color: var(--lab-accent, #a1f0d9); }
+.lab-dialog :is(select, textarea) { display: block; width: 100%; box-sizing: border-box; padding: .42rem .5rem; font-size: 1rem; }
+.lab-dialog textarea { resize: vertical; }
+#lab-notice-compose { display: grid; gap: .55rem; margin-bottom: 1.3rem; }
+#lab-notice-compose label { display: grid; gap: .2rem; }
+.lab-notice-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); gap: .55rem; }
+.lab-submit { justify-self: start; }
+#lab-notice-log { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .45rem; }
+#lab-notice-log li { padding: .1rem .55rem .52rem; border-inline-start: 1px solid var(--lab-rule, #708981); }
+#lab-notice-log li[data-pinned] { border-inline-start: 2px solid var(--lab-accent, #a1f0d9); }
+#lab-notice-log header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+#lab-notice-log p { margin: .2rem 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+#lab-notice-log button { background: transparent; border-color: transparent; font-size: .78rem; }
+#lab-sheet-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+#lab-sheet-stats div { padding-block: .5rem; border-bottom: 1px solid var(--lab-rule, #708981); }
+#lab-sheet-stats dt { font-size: .78rem; }
+#lab-sheet-stats dd { margin: .18rem 0 0; font: 650 1.72rem/1 "Lab Cormorant", Georgia, serif; }
+@media (max-width: 540px) {
+  .experiment-nav { gap: 0 .15rem; letter-spacing: 0; }
+  .experiment-nav a { padding-inline: .18rem; }
+  .experiment-nav a:last-child { margin-inline-start: 0; }
+}
+
+/* The scene already answers each touch with its own selected state. */
+button[data-observe] { -webkit-tap-highlight-color: transparent; }

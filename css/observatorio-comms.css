@@ -1,0 +1,56 @@
+.watch-comms {
+  width: min(38rem, calc(100% - 1.25rem));
+  max-height: 91dvh;
+  padding: clamp(.8rem, 4vw, 1.45rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #fbf3fc;
+  color-scheme: dark;
+  border: 1px solid #b497c5;
+  border-radius: 9px 22px;
+  background: radial-gradient(ellipse at 90% 5%, #49325289, transparent 65%), #21182d;
+  font: .91rem/1.5 system-ui, sans-serif;
+}
+.watch-comms::backdrop { background: #0b0711bc; }
+.watch-comms-head, .watch-comms-compose-actions, .watch-message > header {
+  display: flex;
+  gap: .65rem;
+  justify-content: space-between;
+  align-items: center;
+}
+.watch-comms-head { padding-bottom: .48rem; border-bottom: 1px solid #b99dc97d; }
+.watch-comms h2 { margin: 0; font: 650 clamp(2rem, 7vw, 2.8rem)/1 "Lab Cormorant", Georgia, serif; }
+.watch-comms form { margin: 0; }
+#watch-comms-compose { display: grid; gap: .65rem; margin: .85rem 0 1rem; }
+.watch-comms-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+.watch-comms-fields > div, .watch-comms label { display: grid; gap: .27rem; min-width: 0; }
+.watch-comms label.watch-comms-consent { display: flex; min-height: 44px; align-items: center; }
+.watch-comms input[type="checkbox"] { accent-color: #d9b9e9; width: 1.15rem; height: 1.15rem; flex: none; }
+.watch-comms :is(select, textarea, button) {
+  min-height: 44px;
+  border: 1px solid #9b7fb0;
+  border-radius: .4rem;
+  background: #231830;
+  color: #fff6ff;
+  font: inherit;
+  padding: .38rem .62rem;
+}
+.watch-comms :is(select,textarea) { min-width: 0; width: 100%; font-size: 1rem; }
+.watch-comms textarea { resize: vertical; }
+.watch-comms button { min-width: 44px; cursor: pointer; }
+.watch-comms button:disabled { opacity: .58; cursor: default; }
+.watch-comms :focus-visible { outline: 2px solid #ffdfff; outline-offset: 2px; }
+#watch-comms-send { background: #dec3eb; color: #25192c; font-weight: 650; }
+#watch-comms-audience, #watch-comms-status, #watch-comms-empty { color: #dccbe6; margin: 0; font-size: .83rem; }
+.watch-comms-history { border-top: 1px solid #b99dc97d; }
+.watch-comms-history summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 650; }
+#watch-comms-list, .watch-message-receipts { list-style: none; margin: 0; padding: 0; }
+#watch-comms-list { display: grid; gap: .55rem; }
+.watch-message { padding: .22rem .62rem .65rem; border-inline-start: 2px solid #a487ba; background: #342341; }
+.watch-message > header { min-height: 44px; }
+.watch-message > header strong { font-size: .75rem; }
+.watch-message-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: .32rem 0 .57rem; }
+.watch-message-receipts { display: flex; flex-wrap: wrap; gap: .22rem .7rem; font-size: .76rem; color: #e2cfe9; }
+@media (max-width: 365px) {
+  .watch-comms-fields { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080607">
+  <title>Observatório · As Torres de Antaroth</title>
+  <link rel="stylesheet" href="../css/observatorio.css">
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="../css/character-symbol.css">
+  <script type="module" src="../js/observatorio.js"></script>
+</head>
+<body>
+  <header class="threshold-bar">
+    <a href="../"><span aria-hidden="true">←</span> As Torres de Antaroth</a>
+    <button type="button" id="motion" hidden>Passar sem animação</button>
+  </header>
+
+  <main id="observatorio">
+    <div id="watch-host" class="reef watch-surface" hidden></div>
+
+    <div class="threshold">
+      <div class="eye-space" aria-hidden="true">
+        <svg class="still-eye" viewBox="0 0 320 142" focusable="false">
+          <defs>
+            <pattern id="eye-ink" width="6" height="5" patternUnits="userSpaceOnUse">
+              <path d="M1 2h2m2 2h1" stroke="#c1aaa4" stroke-width=".65"/>
+            </pattern>
+            <pattern id="iris-ink" width="4" height="5" patternUnits="userSpaceOnUse">
+              <path d="M1 1h2m-1-1v3" stroke="#c65763" stroke-width=".7"/>
+            </pattern>
+          </defs>
+          <path d="M15 75Q150-44 305 75Q167 161 15 75Z" fill="url(#eye-ink)"/>
+          <circle cx="160" cy="71" r="43" fill="#170a0c"/>
+          <circle cx="160" cy="71" r="41" fill="url(#iris-ink)"/>
+          <circle cx="160" cy="71" r="17" fill="#080607"/>
+          <path d="M144 49q11-8 23-4" stroke="#d5b5ae" stroke-width="2" fill="none"/>
+        </svg>
+        <canvas id="eye" hidden></canvas>
+      </div>
+
+      <section class="access" id="access" aria-labelledby="access-title">
+        <h1 id="access-title">Observatório</h1>
+        <p id="watch-note">Acesso da mestra.</p>
+        <form id="watch-entry" class="access-line" method="post">
+          <div class="password-field">
+            <label for="watch-password">Senha</label>
+            <input id="watch-password" type="password" required autocomplete="current-password" aria-describedby="watch-note">
+          </div>
+          <button id="watch-enter" class="watch-enter" type="submit" disabled>Entrar <span aria-hidden="true">↗</span></button>
+        </form>
+        <noscript><p>Ative o JavaScript para entrar.</p></noscript>
+        <p id="watch-entry-status" role="status" hidden></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

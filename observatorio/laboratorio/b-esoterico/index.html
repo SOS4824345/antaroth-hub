@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100d1a">
+  <title>Ecossistema cristalino esotérico · Observatório</title>
+  <link rel="stylesheet" href="../experimento.css">
+  <link rel="stylesheet" href="../b/style.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./scene.js"></script>
+</head>
+<body class="reef esoteric">
+  <div data-lab-nav></div>
+  <main class="reef-main">
+    <div class="reef-heading">
+      <h1>Ecossistema<br>cristalino</h1>
+      <p>Selecione uma esfera para observar. Dados fictícios.</p>
+    </div>
+    <div class="reef-water" id="reef-water">
+      <canvas id="reef-flow" aria-hidden="true"></canvas>
+      <section class="reef-selection" aria-label="Selecionar personagem">
+        <button type="button" class="reef-organism reef-organism--eblis" data-observe="eblis" data-theme="sangue" aria-pressed="true">
+          <span class="reef-globe" aria-hidden="true"></span><span class="reef-organism-name">Eblis</span>
+        </button>
+        <button type="button" class="reef-organism reef-organism--nyara" data-observe="nyara" data-theme="jade" aria-pressed="false">
+          <span class="reef-globe" aria-hidden="true"></span><span class="reef-organism-name">Nyara</span>
+        </button>
+        <button type="button" class="reef-organism reef-organism--lexoh" data-observe="lexoh" data-theme="nevoa" aria-pressed="false">
+          <span class="reef-globe" aria-hidden="true"></span><span class="reef-organism-name">Lexo’h</span>
+        </button>
+        <ul class="reef-dormant" aria-label="Personagens em preparo">
+          <li class="reef-spore reef-spore--nacht" data-character="nacht" data-theme="vinho">
+            <span class="reef-seed" aria-hidden="true"></span><span><strong>Nacht</strong><small>Em preparo</small></span>
+          </li>
+          <li class="reef-spore reef-spore--becky" data-character="becky" data-theme="oceano">
+            <span class="reef-seed" aria-hidden="true"></span><span><strong>Becky</strong><small>Em preparo</small></span>
+          </li>
+          <li class="reef-spore reef-spore--luccis" data-character="luccis" data-theme="celeste">
+            <span class="reef-seed" aria-hidden="true"></span><span><strong>Luccis</strong><small>Em preparo</small></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="reef-readout" aria-labelledby="reef-name">
+      <div class="reef-identity">
+        <span class="reef-miniseal" id="reef-miniseal" aria-hidden="true"></span>
+        <div><h2 id="reef-name">Eblis</h2><p id="reef-class"></p></div>
+      </div>
+      <dl class="reef-stats">
+        <div class="reef-stat reef-stat--life">
+          <dt>Vida</dt><dd><span id="reef-life"></span><small id="reef-life-max"></small></dd>
+        </div>
+        <div class="reef-stat reef-stat--corruption">
+          <dt>Corrupção</dt><dd><span id="reef-corruption"></span><small id="reef-corruption-max"></small></dd>
+        </div>
+        <div class="reef-stat">
+          <dt>Defesa</dt><dd id="reef-defense"></dd>
+        </div>
+        <div class="reef-stat reef-stat--condition">
+          <dt>Estado geral</dt><dd id="reef-condition"></dd>
+        </div>
+      </dl>
+      <div class="reef-actions">
+        <button type="button" class="reef-action reef-action--solid" data-open-sheet>Consultar ficha</button>
+        <button type="button" class="reef-action" data-open-comms>Comunicações</button>
+      </div>
+    </section>
+    <noscript><p class="reef-warning">Ative o JavaScript para observar os personagens e consultar as demonstrações.</p></noscript>
+  </main>
+</body>
+</html>

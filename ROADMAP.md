@@ -60,6 +60,16 @@ Consulte as [regras e a ativação da Nyara](docs/nyara-regras.md).
 
 Consulte as [regras e a ativação do Lexo’h](docs/lexoh-regras.md).
 
+## Observatório
+
+- [x] Integrar o Despertar, a Câmara, a Vigilância e as Comunicações em uma prévia descartável.
+- [x] Isolar os experimentos no laboratório e preparar o pacote de publicação manual.
+- [x] Confirmar a estrutura do projeto oficial e verificar um backup recuperável.
+- [x] Aplicar as migrações da Vigilância e das Comunicações, corrigir as ACLs oficiais e vincular Alice.
+- [ ] Validar a publicação em modo `comunicacoes` e a primeira sessão oficial de Alice.
+
+Consulte o [procedimento de ativação e recuperação](docs/observatorio-integracao.md).
+
 ## Etapas futuras
 
 - [ ] Definir e implementar as fichas dos demais personagens sob solicitações próprias.
