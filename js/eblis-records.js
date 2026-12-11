@@ -1,6 +1,7 @@
 import { makeItemCasting } from './eblis-combat.js';
 import { categories, inventoryExpansion, inventoryState, isEquipment, isMagicalItem } from './eblis-rules.js';
 import { button, display, el, find, inputField, numberOf, option, replaceContents, showMessage } from './eblis-dom.js';
+import { inventoryLoadLabel, inventoryLoadNotice } from './sheet-inventory.js';
 
 const detailNames = {
   damage: 'Dano', range: 'Alcance', resistance: 'Resistência', duration: 'Duração', recharge: 'Recarga',
@@ -207,13 +208,14 @@ export function setupRecords(read, commit) {
     return article;
   }
 
-  function renderStatus(sheet, current, stock = inventoryState(sheet, current)) {
+  function renderStatus(sheet, stock) {
     const { main, bag, arcana } = stock;
     const status = find('inventory-status');
-    const text = main.used + ' de ' + main.capacity + ' espaços ocupados · ' + main.free + ' disponíveis' +
-      (main.excess ? ' · excesso de ' + main.excess : '');
+    const text = inventoryLoadLabel(main);
     if (status.textContent !== text) status.textContent = text;
     status.classList.toggle('over-limit', main.excess > 0);
+    const loadNotice = inventoryLoadNotice(main);
+    if (find('inventory-load-note').textContent !== loadNotice) showMessage('inventory-load-note', loadNotice);
     const bagText = bag.used + '/' + bag.capacity + ' runas' + (bag.excess ? ' · ' + bag.excess + ' no inventário por falta de espaço' : '');
     find('rune-bag-status').textContent = bagText;
 
@@ -236,9 +238,8 @@ export function setupRecords(read, commit) {
     }
   }
 
-  function render(sheet, current) {
+  function render(sheet, current, stock) {
     displays.clear();
-    const stock = inventoryState(sheet, current);
     const main = [];
     const bag = [];
     const acquired = [];
@@ -276,7 +277,7 @@ export function setupRecords(read, commit) {
       groups.push(group);
     }
     replaceContents(find('record-groups'), ...groups);
-    renderStatus(sheet, current, stock);
+    renderStatus(sheet, stock);
   }
 
   return { render, renderStatus };

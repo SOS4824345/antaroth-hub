@@ -5,7 +5,8 @@ import {
   progressionAt, remaining, skills,
 } from './eblis-rules.js';
 import { abilities, actions, lexohSkill, lexohStats, limitFor, normalizeLexoh } from './lexoh-rules.js';
-import { generalStats, normalizeNyara, occupancy, recordLabels, skillState } from './nyara-rules.js';
+import { generalStats, normalizeNyara, recordLabels, skillState } from './nyara-rules.js';
+import { formatMovement, inventoryLoadLabel, inventoryLoadNotice } from './sheet-inventory.js';
 
 const normalizers = { eblis: normalizeEblis, nyara: normalizeNyara, lexoh: normalizeLexoh };
 const versions = { eblis: 'eblisVersion', nyara: 'nyaraVersion', lexoh: 'lexohVersion' };
@@ -30,7 +31,6 @@ function projectEblis(sheet, totals) {
   const registered = Object.entries(dogmas).filter(([id]) => sheet.dogmas[id]?.known);
   const resources = [
     ['Dogmas escolhidos', pair(registered.length, progressionAt(level).dogmas)],
-    ['Espaços de inventário', pair(stock.main.used, stock.main.capacity)],
   ];
   if (stock.bag.capacity) resources.push(['Bolsa de runas', pair(stock.bag.used, stock.bag.capacity)]);
   if (stock.arcana.capacity) resources.push(['Consumir Arcano', pair(stock.arcana.used, stock.arcana.capacity)]);
@@ -57,17 +57,14 @@ function projectEblis(sheet, totals) {
 
 function projectClass(character, sheet, totals) {
   if (character.id === 'eblis') return projectEblis(sheet, totals);
+  if (character.id === 'nyara') return { resources: [], classAbilities: [], classDogmas: [] };
   const resources = [
-    ['Espaços de inventário', pair(occupancy(sheet.entries), totals.inventory)],
-  ];
-  if (character.id === 'nyara') return { resources, classAbilities: [], classDogmas: [] };
-  resources.push(
     ['Dados de Bruma', pair(sheet.mist.balance, totals.mistMax)],
     ['Bruma gasta no turno', pair(sheet.mist.spentTurn, totals.bp)],
     ['Sentinelas ativas', numeric(sheet.mist.sentinels)],
     ['Reação no turno', sheet.mist.reactionUsed ? 'Usada' : 'Sem uso registrado'],
     ['Proficiências extras', pair(totals.additional, totals.additionalMax)],
-  );
+  ];
   const level = sheet.resources.level;
   const classAbilities = abilities.filter(ability => level !== null && level >= ability.level).map(ability => {
     const { id, name, description } = ability;
@@ -127,12 +124,16 @@ export function projectWatchSheet(character, document) {
     return { name, attribute, trained: state.trained, total: numeric(state.total ?? totals.totals?.[id]) };
   });
   const { resources, classAbilities, classDogmas, stock } = projectClass(character, sheet, totals);
+  const load = stock?.main ?? totals.load;
+  resources.unshift(['Espaços de inventário', inventoryLoadLabel(load)]);
+  const condition = statuses.join(' · ') || conditions;
   return {
     life: numeric(life), lifeMax: numeric(totals.lifeMax),
     corruption: numeric(corruption), corruptionMax: numeric(totals.corruptionMax),
     defense: numeric(totals.defense), dodge: numeric(totals.dodge),
-    block: numeric(totals.block), speed: numeric(totals.speed), proficiency: numeric(totals.bp),
-    level: numeric(level), condition: statuses.join(' · ') || conditions,
+    block: numeric(totals.block), speed: numeric(load.effectiveSpeed), proficiency: numeric(totals.bp),
+    level: numeric(level), condition: [condition, load.overloaded && 'Sobrecarga'].filter(Boolean).join(' · ') || null,
+    conditionDetail: [condition, inventoryLoadNotice(load)].filter(Boolean).join('\n'),
     conditions, notes: text(sheet.notes), identification: text(sheet.identification?.name),
     attributes: sheet.attributes, skills: skillRows, resources, classAbilities, classDogmas,
     entries: projectEntries(sheet, stock),
@@ -193,7 +194,7 @@ function skillTable(rows) {
 
 export function renderWatchSheet(container, character, projection) {
   const { life, lifeMax, corruption, corruptionMax, defense, dodge, block, speed, proficiency,
-    level, condition, conditions, notes, identification, attributes: attributeValues,
+    level, conditionDetail, conditions, notes, identification, attributes: attributeValues,
     skills: skillRows, resources, classAbilities, classDogmas, entries, vigor } = projection;
   const header = el('header', null, 'watch-sheet-identity');
   const mark = el('span', null, 'character-symbol');
@@ -207,7 +208,7 @@ export function renderWatchSheet(container, character, projection) {
   const vitals = metricList([
     ['Vida', pair(life, lifeMax)], ['Corrupção', pair(corruption, corruptionMax)],
     ['Defesa', defense], ['Esquiva', dodge], ['Bloqueio', block],
-    ['Deslocamento', speed == null ? null : speed + ' m'], ['Proficiência', proficiency],
+    ['Deslocamento', formatMovement(speed)], ['Proficiência', proficiency],
   ]);
   vitals.classList.add('watch-sheet-vitals');
   const scores = detail('Atributos');
@@ -218,7 +219,7 @@ export function renderWatchSheet(container, character, projection) {
   const classSection = detail('Recursos da ficha');
   classSection.append(metricList(resources));
   const fragments = [header];
-  if (condition) fragments.push(el('p', condition, 'watch-sheet-condition'));
+  if (conditionDetail) fragments.push(el('p', conditionDetail, 'watch-sheet-condition'));
   fragments.push(vitals, classSection, scores, proficiencies);
   for (const [title, records] of [['Habilidades de classe', classAbilities], ['Dogmas conhecidos', classDogmas], ...entries]) {
     if (!records.length) continue;

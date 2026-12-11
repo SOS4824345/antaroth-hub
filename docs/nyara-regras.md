@@ -8,7 +8,7 @@ Até Alice confirmar a classe e apontar a versão autorizada de suas regras, ní
 
 - O PDF oficial *sistema torres.pdf*, pp. 1–3, define os seis atributos, as 24 perícias e os atributos correspondentes. A ficha calcula o bônus de perícia a partir do atributo e da proficiência, com ajustes manuais recolhidos.
 - As reações seguem o PDF na p. 7. Esquiva usa Defesa + BP com proficiência em Reflexos. Bloqueio usa o total de Tenacidade com proficiência. A ficha exibe os valores e aceita ajustes da mestra.
-- O deslocamento inicial do sistema é 9 m, conforme a p. 9. O inventário usa 6 + FOR conforme a p. 11 e aceita capacidade explícita. Objetos portados usam uma única capacidade. A ficha preserva excessos em importações e reduções e impede novas edições que aumentem o excesso.
+- O deslocamento inicial do sistema é 9 m, conforme a p. 9. A capacidade normal do inventário é 6 + FOR, conforme a p. 11, com ajuste manual. A sobrecarga permite até dois espaços extras. Acima da capacidade normal, a ficha mostra a metade do deslocamento ajustado e orienta aplicar desvantagem nos testes manuais de FOR, AGI e VIG. A ficha preserva cargas importadas ou já registradas acima do máximo e permite reduzi-las.
 - Os estados visuais surgem quando a vida registrada chega a zero ou a Corrupção alcança o máximo informado. Habilidades automáticas, recarga por descanso, fórmulas de progressão e inventários excepcionais dependem da confirmação de classe.
 
 ## Dados e ativação da conta

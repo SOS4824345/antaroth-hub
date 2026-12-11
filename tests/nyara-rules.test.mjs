@@ -41,9 +41,34 @@ test('inventário compartilha capacidade e preserva registros importados acima d
     { id: 'três', kind: 'ability', name: 'Ajuste fictício', description: '' },
   ];
   assert.equal(occupancy(full), 7);
-  assert.throws(() => assertInventoryChange([], full, 6), /ocupação/);
+  assert.doesNotThrow(() => assertInventoryChange([], full, 6));
+  const heavier = full.map(entry => entry.id === 'dois' ? { ...entry, quantity: 2 } : entry);
+  assert.doesNotThrow(() => assertInventoryChange(full, heavier, 6));
+  assert.throws(() => assertInventoryChange(full, heavier, 5), /ocupação/);
+  assert.throws(() => assertInventoryChange([], full, null), /Informe FOR/);
   assert.doesNotThrow(() => assertInventoryChange(full, full, 5));
+  assert.doesNotThrow(() => assertInventoryChange(heavier, full, 4));
   assert.equal(normalizeNyara({ ...sheet, entries: full }).entries.length, 3);
+});
+
+test('sobrecarga acompanha a capacidade normal e ajustes sem alterar a ficha salva', () => {
+  const sheet = newNyara();
+  sheet.attributes.FOR = 1;
+  sheet.overrides.speed = 11;
+  sheet.entries = [{ id: 'carga', kind: 'item', name: 'Carga de teste', quantity: 2, spaces: 4 }];
+  let stats = generalStats(sheet);
+  assert.equal(stats.speed, 11);
+  assert.deepEqual(stats.load, {
+    capacity: 7, used: 8, maximum: 9, extraAvailable: 1, excess: 0, overloaded: true, effectiveSpeed: 5.5,
+  });
+  sheet.overrides.inventory = 5;
+  assert.equal(generalStats(sheet).load.excess, 1);
+  sheet.overrides.inventory = 8;
+  stats = generalStats(sheet);
+  assert.equal(stats.load.effectiveSpeed, 11);
+  assert.equal(stats.load.overloaded, false);
+  assert.equal(sheet.overrides.speed, 11);
+  assert.equal(Object.hasOwn(sheet, 'load'), false);
 });
 
 test('o backup mantém dados extras e rejeita personagem ou registro incompatível', async () => {

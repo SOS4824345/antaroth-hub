@@ -1,10 +1,17 @@
 import { advanceDeath, attributes, castOutcome, derived, inventoryState, mandatorySkills, metricLabels, skills, updateLife } from './eblis-rules.js';
 import { button, display, el, find, inputField, numberOf, option, setValue, showMessage } from './eblis-dom.js';
+import { formatMovement, hasLoadDisadvantage } from './sheet-inventory.js';
 
 const rollD20 = () => Math.floor(Math.random() * 20) + 1;
 const signed = value => value < 0 ? String(value) : '+' + value;
 const adjustmentKeys = Object.keys(metricLabels);
 const reactionLabels = { defense: 'Defesa', dodge: 'Esquiva', block: 'Bloqueio', bp: 'BP', speed: 'Deslocamento' };
+
+function skillDisadvantages(sheet, current, attribute) {
+  const hunger = current.hunger && ['FOR', 'AGI', 'VIG'].includes(attribute);
+  const overloaded = hasLoadDisadvantage(inventoryState(sheet, current).main, attribute);
+  return [hunger && 'Fome', overloaded && 'sobrecarga'].filter(Boolean);
+}
 
 export function setupCombat(read, commit) {
   const skillRows = new Map();
@@ -77,8 +84,14 @@ export function setupCombat(read, commit) {
     const sheet = read();
     const current = derived(sheet);
     const { name, attribute, total } = current.skills[id];
-    const hindered = current.hunger && ['FOR', 'AGI', 'VIG'].includes(attribute);
-    const dice = hindered ? [rollD20(), rollD20()] : [rollD20()];
+    const disadvantages = skillDisadvantages(sheet, current, attribute);
+    if (disadvantages.length > 1) {
+      const message = name + ': Fome e sobrecarga impõem desvantagem neste teste. Consulte a mestra e role manualmente.';
+      showMessage('skill-result', message);
+      showMessage('skill-dialog-result', message);
+      return;
+    }
+    const dice = disadvantages.length ? [rollD20(), rollD20()] : [rollD20()];
     const result = Math.min(...dice) + total;
     const dc = numberOf(find('skill-dc'));
     const failed = dc != null && result < dc;
@@ -202,14 +215,16 @@ export function setupCombat(read, commit) {
     track.toggleAttribute('data-unknown', !known);
   }
 
-  function render(sheet, current) {
+  function render(sheet, current, load) {
     setValue(find('life'), sheet.resources.life);
     setValue(find('corruption'), sheet.resources.corruption);
     find('life-max').textContent = display(current.lifeMax);
     find('corruption-max').textContent = display(current.corruptionMax);
     updateTrack('life-track', sheet.resources.life, current.lifeMax);
     updateTrack('corruption-track', sheet.resources.corruption, current.corruptionMax);
-    for (const [id, output] of metrics) output.textContent = display(current[id]) + (id === 'speed' ? ' m' : '');
+    for (const [id, output] of metrics) {
+      output.textContent = id === 'speed' ? formatMovement(load.effectiveSpeed) : display(current[id]);
+    }
     for (const [key, input] of attributeInputs) setValue(input, sheet.attributes[key]);
     for (const [key, input] of overrideInputs) {
       setValue(input, sheet.overrides[key]);
@@ -291,8 +306,16 @@ export function makeItemCasting(index, read, commit) {
 
   for (const field of [cost, dc, total]) field.input.addEventListener('input', refresh);
   actions.append(button('Rolar Poder com vantagem', () => {
+    const sheet = read();
+    const current = derived(sheet);
+    const { attribute, total: power } = current.skills.poder;
+    const disadvantages = skillDisadvantages(sheet, current, attribute);
+    if (disadvantages.length) {
+      message('A vantagem de conjuração coincide com desvantagem por ' + disadvantages.join(' e ') +
+        '. Consulte a mestra e informe o total de Poder.');
+      return;
+    }
     const dice = [rollD20(), rollD20()];
-    const power = derived(read()).skills.poder.total;
     setValue(total.input, Math.max(...dice) + power);
     refresh();
     message('Poder: d20 ' + dice.join('/') + ' ' + signed(power) + ' = ' + total.input.value + '.');

@@ -8,6 +8,6 @@ await openCharacterSheet({
   entry: 'js/nyara-offline.js',
   sources: ['js/nyara-offline.js', 'js/character-sheet-offline.js', 'js/nyara-page.js', 'js/nyara-rules.js',
     'js/nyara-archive.js', 'js/eblis-dom.js', 'js/eblis-mobile.js', 'js/eblis-rules.js',
-    'js/sheet-format.js', 'data/characters.js'],
+    'js/sheet-format.js', 'js/sheet-inventory.js', 'data/characters.js'],
   stylesheets: ['css/themes.css', 'css/character-symbol.css', 'css/nyara.css'],
 });

@@ -1,7 +1,8 @@
 import { button, display, el, find, inputField, numberOf, replaceContents, setValue, showMessage } from './eblis-dom.js';
 import { setupMobileSheet } from './eblis-mobile.js';
 import { setupNyaraArchive } from './nyara-archive.js';
-import { assertInventoryChange, attributes, generalStats, metricLabels, normalizeNyara, occupancy, recordLabels, skills, skillState } from './nyara-rules.js';
+import { assertInventoryChange, attributes, generalStats, metricLabels, normalizeNyara, recordLabels, skills, skillState } from './nyara-rules.js';
+import { formatMovement, inventoryLoadLabel, inventoryLoadNotice } from './sheet-inventory.js';
 
 const root = document.documentElement;
 const panes = {
@@ -154,7 +155,7 @@ export function mountCharacterSheet(initial, persistence, buildOffline, {
   function metrics() {
     const stats = statsFor(data);
     for (const [key, view] of statViews) {
-      view.textContent = key === 'speed' && stats.speed !== null ? stats.speed + ' m' : display(stats[key]);
+      view.textContent = key === 'speed' ? formatMovement(stats.load.effectiveSpeed) : display(stats[key]);
     }
     for (const [id, view] of skillViews) view.textContent = signed(stats.totals[id]);
     for (const [vital, maximum] of [['life', stats.lifeMax], ['corruption', stats.corruptionMax]]) {
@@ -165,10 +166,11 @@ export function mountCharacterSheet(initial, persistence, buildOffline, {
     root.toggleAttribute('data-dying', stats.dying);
     root.toggleAttribute('data-corrupt', stats.corruptionPeak);
     showMessage('critical', [stats.dying && 'Morrendo', stats.corruptionPeak && 'Corrupção máxima'].filter(Boolean).join(' · '));
-    const used = occupancy(data.entries);
-    const free = stats.inventory === null ? null : stats.inventory - used;
-    find('inventory-total').textContent = used + ' ocupado(s) · ' +
-      (free === null ? 'capacidade a informar' : free < 0 ? (-free) + ' acima do limite' : free + ' disponível(is)');
+    const loadLabel = inventoryLoadLabel(stats.load);
+    const loadNotice = inventoryLoadNotice(stats.load);
+    if (find('inventory-total').textContent !== loadLabel) find('inventory-total').textContent = loadLabel;
+    if (find('inventory-warning').textContent !== loadNotice) showMessage('inventory-warning', loadNotice);
+    find('inventory-skill-note').hidden = !stats.load.overloaded;
     const first = data.entries.find(entry => entry.kind === 'resource');
     showMessage('quick-resource', stats.quickResource ?? (first ? first.name + ' · ' + display(first.uses) + (first.maximum == null ? '' : ' / ' + first.maximum) : ''));
     renderClass?.(data, stats);

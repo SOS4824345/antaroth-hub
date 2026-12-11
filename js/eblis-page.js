@@ -5,6 +5,7 @@ import { elementSnapshot, inspectEblisFile, normalizeEblis, previewEblis } from 
 import { derived, inventoryState } from './eblis-rules.js';
 import { display, el, find, numberOf, option, setValue, showMessage } from './eblis-dom.js';
 import { mobileDownload, setupMobileSheet, smallSheet } from './eblis-mobile.js';
+import { inventoryLoadNotice } from './sheet-inventory.js';
 
 function download(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -42,14 +43,15 @@ export function mountEblis(initial, persistence, exportHTML) {
 
   function render(full = false) {
     const current = derived(sheet);
+    const stock = inventoryState(sheet, current);
     setValue(find('identification'), sheet.identification.name);
     setValue(find('level'), sheet.resources.level);
     if (full) {
       setValue(find('conditions'), sheet.conditions);
       setValue(find('notes'), sheet.notes);
-      records.render(sheet, current);
-    } else records.renderStatus(sheet, current);
-    combat(sheet, current);
+      records.render(sheet, current, stock);
+    } else records.renderStatus(sheet, stock);
+    combat(sheet, current, stock.main);
     liturgy(sheet);
   }
 
@@ -113,8 +115,10 @@ export function mountEblis(initial, persistence, exportHTML) {
     const dogmas = Object.values(data.dogmas).filter(entry => entry?.known).length;
     content.append(el('p', dogmas + ' dogmas registrados. Os saldos ausentes permanecem em aberto.'));
     const stock = inventoryState(data);
-    if (stock.main.excess || stock.bag.excess || stock.arcana.excess) {
-      content.append(el('p', 'Há ocupação acima da capacidade ou marcações incompatíveis com o nível. Os registros serão preservados para revisão.', 'state'));
+    const loadNotice = inventoryLoadNotice(stock.main);
+    if (loadNotice) content.append(el('p', loadNotice, 'note'));
+    if (stock.bag.excess || stock.arcana.excess) {
+      content.append(el('p', 'Há marcações incompatíveis com o nível. Os registros serão preservados para revisão.', 'state'));
     }
     if (data.legacy) {
       content.append(el('p', 'Campos ausentes usam o espaço em branco ou os valores de partida da ficha.', 'note'));

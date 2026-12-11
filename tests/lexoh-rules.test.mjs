@@ -86,6 +86,40 @@ test('Ataque Oportuno a cada turno, dano que muda com o nível e ajustes', () =>
   assert.equal(lexohStats(sheetAt(2)).advantage, false);
 });
 
+test('sobrecarga de Lexo’h reduz Celeridade e afeta o atributo realmente usado', () => {
+  const sheet = sheetAt(6);
+  sheet.entries = [{ id: 'carga', kind: 'item', name: 'Carga fictícia', quantity: 3, spaces: 3 }];
+  assert.equal(lexohStats(sheet).load.effectiveSpeed, 6);
+  sheet.overrides.speed = 15;
+  assert.equal(lexohStats(sheet).load.effectiveSpeed, 7.5);
+  sheet.skills.crime = { attribute: 'INT', override: 12 };
+  sheet.skills.persuasao = { attribute: 'INT', override: 7 };
+  sheet.skills.enganacao = { attribute: 'VIG', override: 7 };
+  const roll = id => {
+    const random = [.95, 0];
+    return rollSkill(sheet, id, 'default', () => random.shift());
+  };
+  assert.deepEqual(roll('crime'), { dice: [20, 1], bonus: 12, total: 13 });
+  assert.deepEqual(roll('enganacao'), { dice: [20, 1], bonus: 7, total: 8 });
+  assert.deepEqual(roll('persuasao'), { dice: [20], bonus: 7, total: 27 });
+  assert.throws(() => roll('furtividade'), /Sorrateira.*sobrecarga.*mestra/i);
+  assert.equal(rollSkill(sheet, 'furtividade', 'normal', dieOne).dice.length, 1);
+  sheet.skills.furtividade = { attribute: 'INT', override: 10 };
+  assert.deepEqual(roll('furtividade'), { dice: [20, 1], bonus: 10, total: 30 });
+  sheet.entries[0].spaces = 2;
+  assert.equal(lexohStats(sheet).load.effectiveSpeed, 15);
+  assert.deepEqual(roll('crime'), { dice: [20], bonus: 12, total: 32 });
+});
+
+test('Emboscada usa desvantagem em Crime e conserva o bônus e o custo', () => {
+  const sheet = sheetAt(6);
+  sheet.entries = [{ id: 'carga', kind: 'item', name: 'Carga fictícia', quantity: 2, spaces: 5 }];
+  const random = [.95, 0];
+  const result = applyAbility(sheet, 'trap', { effects: ['burn'], confirmed: true }, () => random.shift());
+  assert.match(result, /DT para perceber 11 \(Crime · d20 20\/1\)/);
+  assert.equal(random.length, 0);
+});
+
 test('Emboscada calcula as DTs, seis efeitos, requisitos e custo atômico', () => {
   const sheet = sheetAt(6);
   const effects = ['hurt','poison','infect','burn','paralyze','blind'];

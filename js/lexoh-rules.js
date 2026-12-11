@@ -1,4 +1,5 @@
 import { attributes, generalStats, newCharacterFields, skills, validateCharacterFields } from './nyara-rules.js';
+import { hasLoadDisadvantage } from './sheet-inventory.js';
 import { normalizeSheetData } from './sheet-format.js';
 
 export const mandatory = ['luta', 'crime', 'furtividade'];
@@ -115,7 +116,8 @@ export function lexohStats(sheet) {
   const { AGI, INT, CAR } = sheet.attributes;
   const { overrides, mist } = sheet;
   const bp = overrides.bp ?? bpByLevel[level - 1] ?? null;
-  const base = generalStats(sheet);
+  const speed = overrides.speed ?? (level ? (level >= 2 ? 12 : 9) : null);
+  const base = generalStats(sheet, speed);
   const totals = Object.fromEntries(skills.map(([id, , fallback]) => {
     const skill = lexohSkill(sheet, id, fallback);
     const attr = id === 'crime' && level >= 6 ? sum(AGI, INT) : sheet.attributes[skill.attribute];
@@ -134,7 +136,6 @@ export function lexohStats(sheet) {
     ...base, totals, bp, lifeMax, corruptionMax, defense, opportunityDice, additional,
     dodge: overrides.dodge ?? (reflexes ? dodge : null),
     block: overrides.block ?? (sheet.skills.tenacidade?.trained ? totals.tenacidade : null),
-    speed: overrides.speed ?? (level ? (level >= 2 ? 12 : 9) : null),
     additionalMax: sum(6, INT), mistMax: mistMax === null ? null : Math.max(0, mistMax),
     advantage: level >= 3,
     dying: life === 0,
@@ -152,7 +153,16 @@ export function rollSkill(sheet, id, mode = 'default', random = Math.random) {
   const totals = lexohStats(sheet);
   const bonus = totals.totals[id];
   if (!Number.isFinite(bonus)) throw new Error('Informe os atributos e o BP necessários, ou use um total manual.');
-  const choice = mode === 'default' ? (id === 'furtividade' && totals.advantage ? 'advantage' : 'normal') : mode;
+  const [, , fallback] = skills.find(([skillId]) => skillId === id);
+  const usedAttributes = id === 'crime' && sheet.resources.level >= 6
+    ? ['AGI', 'INT'] : [lexohSkill(sheet, id, fallback).attribute];
+  const disadvantage = hasLoadDisadvantage(totals.load, ...usedAttributes);
+  const advantage = id === 'furtividade' && totals.advantage;
+  if (mode === 'default' && advantage && disadvantage) {
+    throw new Error('Sorrateira dá vantagem e a sobrecarga dá desvantagem neste teste. Selecione o modo decidido pela mestra.');
+  }
+  const automatic = disadvantage ? 'disadvantage' : advantage ? 'advantage' : 'normal';
+  const choice = mode === 'default' ? automatic : mode;
   const dice = rollDice(20, choice === 'normal' ? 1 : 2, random);
   const chosen = choice === 'disadvantage' ? Math.min(...dice) : Math.max(...dice);
   return { dice, bonus, total: chosen + bonus };
@@ -207,7 +217,7 @@ function makeTrap(sheet, request, stats, random) {
   return {
     cost,
     result() {
-      const test = rollSkill(sheet, 'crime', 'normal', random);
+      const test = rollSkill(sheet, 'crime', 'default', random);
       const detail = [];
       for (const id of chosen) {
         if (id === 'hurt') {
@@ -219,7 +229,7 @@ function makeTrap(sheet, request, stats, random) {
         if (id === 'paralyze') detail.push('Paralisia · DT ' + paralysis + ' para escapar.');
         if (id === 'blind') detail.push('Cegueira por ' + rollDice(4, 1, random)[0] + ' turno(s).');
       }
-      return 'DT para perceber ' + test.total + ' (Crime · d20 ' + test.dice[0] + '). ' + detail.join(' ');
+      return 'DT para perceber ' + test.total + ' (Crime · d20 ' + test.dice.join('/') + '). ' + detail.join(' ');
     },
   };
 }

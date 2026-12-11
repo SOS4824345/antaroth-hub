@@ -19,6 +19,8 @@ class SitePublicoTest(unittest.TestCase):
                     self.assertNotIn("demonstracao", entrance)
                     self.assertNotIn("sample-sheet", entrance)
                     self.assertIn('id="watch-password"', entrance)
+                    inventory_rules = Path("js/sheet-inventory.js")
+                    self.assertEqual((site / inventory_rules).read_bytes(), (ROOT / inventory_rules).read_bytes())
                     config = (site / "observatorio/camara/config.js").read_text()
                     self.assertEqual("observerConfig = null" in config, mode == "fichas")
                     self.assertEqual("communications: true" in config, mode == "comunicacoes")

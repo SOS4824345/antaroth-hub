@@ -1,7 +1,7 @@
 const sources = [
   'js/eblis-offline.js', 'js/eblis-page.js', 'js/eblis-dom.js', 'js/eblis-import.js',
   'js/eblis-rules.js', 'js/eblis-combat.js', 'js/eblis-liturgy.js', 'js/eblis-records.js',
-  'js/eblis-mobile.js', 'js/sheet-format.js', 'data/characters.js',
+  'js/eblis-mobile.js', 'js/sheet-format.js', 'js/sheet-inventory.js', 'data/characters.js',
 ];
 const stylesheets = ['css/themes.css', 'css/character-symbol.css', 'css/eblis.css'];
 const assets = {

@@ -1,6 +1,7 @@
 """Testes da ficha com dados inteiramente fictícios e origem HTTP descartável."""
 import json
 import os
+import re
 import shutil
 import tempfile
 import threading
@@ -68,6 +69,12 @@ class EblisTest(unittest.TestCase):
                     field.fill(str(value))
         editor.get_by_role("button", name="Salvar registro").click()
         return editor
+
+    def expect_inventory(self, used, capacity):
+        spaces = "espaço ocupado" if used == 1 else "espaços ocupados"
+        expect(self.page.locator("#inventory-status")).to_contain_text(
+            f"{used} {spaces} · capacidade normal {capacity} · até +2"
+        )
 
     def import_file(self, data, html=False, confirm=True):
         text = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
@@ -203,19 +210,22 @@ class EblisTest(unittest.TestCase):
         self.page.locator("#long-rest").click()
         expect(rune.locator(".cast-controls")).to_contain_text("Saldo: 1/3")
         self.add_record("Item fictício", **{"Quantidade": 2, "Espaços por unidade": 2})
-        expect(self.page.locator("#inventory-status")).to_contain_text("5 de 6")
+        self.expect_inventory(5, 6)
         self.page.get_by_role("button", name="Editar Item fictício").click()
         self.page.once("dialog", lambda modal: modal.accept())
         self.page.locator("#record-editor").get_by_role("button", name="Remover").click()
-        expect(self.page.locator("#inventory-status")).to_contain_text("1 de 6")
+        self.expect_inventory(1, 6)
 
     def test_export_offline_reopen_edit_and_export_again(self):
         self.open_sheet()
         self.page.locator("#notes").fill("Ficção </script> em arquivo local")
+        self.add_record("Carga fictícia exportada", **{"Quantidade": 7})
         with self.page.expect_download() as json_download:
             self.page.locator("#export-json").click()
         exported = json.loads(json_download.value.path().read_bytes())
         self.assertEqual(exported["data"]["notes"], "Ficção </script> em arquivo local")
+        self.assertEqual(exported["data"]["entries"][0]["quantity"], 7)
+        self.assertNotIn("overloaded", exported["data"])
         with self.page.expect_download() as html_download:
             self.page.locator("#export-html").click()
         target = Path(self.temp.name) / "ficha-ficticia-offline.html"
@@ -228,6 +238,7 @@ class EblisTest(unittest.TestCase):
         local.goto(target.as_uri())
         expect(local.locator("#notes")).to_have_value("Ficção </script> em arquivo local")
         expect(local.locator("#save-status")).to_contain_text("Cópia offline")
+        expect(local.locator("#inventory-load-note")).to_contain_text("Deslocamento −50% (4,5 m)")
         self.enter("#life", 12, local)
         with local.expect_download() as second_download:
             local.locator("#export-html").click()
@@ -235,6 +246,7 @@ class EblisTest(unittest.TestCase):
         second_download.value.save_as(target_updated)
         local.goto(target_updated.as_uri())
         expect(local.locator("#life")).to_have_value("12")
+        expect(local.locator("#inventory-load-note")).to_contain_text("Deslocamento −50% (4,5 m)")
         self.assertEqual(external, [])
         expect(self.page.locator("#life")).to_have_value("")
 
@@ -281,20 +293,22 @@ class EblisTest(unittest.TestCase):
           return await saveSheet('eblis', sheet, 0);
         }""")
         self.open_sheet()
-        expect(self.page.locator("#inventory-status")).to_contain_text("6 de 6 espaços ocupados")
+        self.expect_inventory(6, 6)
         expect(self.page.locator("#rune-bag-status")).to_have_text("2/4 runas")
         expect(self.page.locator("#acquired-records")).to_contain_text("Habilidade fictícia")
         saved = self.page.evaluate("async () => (await (await import('../js/sheets.js')).loadSheet('eblis'))")
         self.assertEqual(saved, established)
 
-        editor = self.add_record("Objeto sem espaço disponível")
+        editor = self.add_record("Objeto sem espaço disponível", **{"Espaços por unidade": 3})
         expect(editor).to_be_visible()
         expect(editor.locator("#editor-feedback")).to_contain_text("não tem espaços suficientes")
         self.page.keyboard.press("Escape")
         rune = self.page.locator('[data-key="record-1"]')
         rune.locator(":scope > summary").click()
         rune.get_by_role("button", name="Mover ao inventário").click()
-        expect(self.page.locator("#inventory-feedback")).to_contain_text("não tem espaços suficientes")
+        expect(self.page.locator("#inventory-load-note")).to_contain_text("Sobrecarga")
+        rune.get_by_role("button", name="Mover para a bolsa").click()
+        expect(self.page.locator("#inventory-load-note")).to_be_hidden()
         self.assertEqual(rune.count(), 1)
         for level, capacity, excess in [(2, None, 2), (3, "2/2", 0), (5, "2/4", 0)]:
             self.enter("#level", level)
@@ -302,7 +316,7 @@ class EblisTest(unittest.TestCase):
                 expect(self.page.locator("#rune-bag-status")).to_contain_text(capacity)
             else:
                 expect(self.page.locator("#rune-bag")).to_be_hidden()
-            expect(self.page.locator("#inventory-status")).to_contain_text(f"{6 + excess} de 6")
+            self.expect_inventory(6 + excess, 6)
             self.assertEqual(rune.count(), 1)
         self.enter("#level", 6)
         missing = self.page.locator('[data-key="record-5"]')
@@ -311,7 +325,7 @@ class EblisTest(unittest.TestCase):
         spell = self.page.locator('[data-key="record-2"]')
         spell.locator(":scope > summary").click()
         spell.get_by_role("button", name="Consumir Arcano").click()
-        expect(self.page.locator("#inventory-status")).to_contain_text("5 de 6")
+        self.expect_inventory(5, 6)
         expect(spell.locator(".record-count")).to_contain_text("—/2 usos")
         self.page.locator("#save-now").click()
         expect(self.page.locator("#save-status")).to_have_attribute("data-status", "saved")
@@ -319,6 +333,116 @@ class EblisTest(unittest.TestCase):
         self.assertEqual([item["id"] for item in current["entries"]], [item["id"] for item in established["data"]["entries"]])
         self.assertEqual(current["entries"][0]["note"], "Campo particular")
         self.assertEqual(current["skills"], established["data"]["skills"])
+
+    def test_overload_rolls_use_effective_attribute_and_restore_after_reducing_load(self):
+        self.open_sheet()
+        self.page.locator("#adjustments > summary").click()
+        self.page.get_by_label("Deslocamento · ajuste").fill("11")
+        self.page.get_by_label("Deslocamento · ajuste").press("Tab")
+        self.add_record("Suprimentos fictícios", **{"Quantidade": 3, "Espaços por unidade": 2})
+        load_note = self.page.locator("#inventory-load-note")
+        movement = self.page.locator("#combat-metrics").get_by_text("Deslocamento", exact=True).locator("..").locator("dd")
+        self.expect_inventory(6, 6)
+        expect(load_note).to_be_hidden()
+        expect(movement).to_have_text("11 m")
+
+        self.add_record("Ferramenta fictícia")
+        self.expect_inventory(7, 6)
+        expect(load_note).to_contain_text("FOR, AGI e VIG")
+        expect(movement).to_have_text(re.compile(r"5[,.]5 m"))
+        self.add_record("Ração fictícia")
+        self.expect_inventory(8, 6)
+        editor = self.add_record("Objeto acima do limite")
+        expect(editor.locator("#editor-feedback")).to_contain_text("não tem espaços suficientes")
+        self.page.keyboard.press("Escape")
+
+        self.page.evaluate("Math.random = () => 0.5")
+        self.page.get_by_label("Atributo de Crime", exact=True).select_option("AGI")
+        self.page.locator("#skill-roll-open").click()
+        self.page.locator("#selected-skill").select_option("crime")
+        self.page.locator("#roll-skill").click()
+        expect(self.page.locator("#skill-dialog-result")).to_contain_text("d20 11/11 +0 = 11")
+        self.page.keyboard.press("Escape")
+        self.page.get_by_label("Atributo de Crime", exact=True).select_option("INT")
+        self.page.locator("#skill-roll-open").click()
+        self.page.locator("#roll-skill").click()
+        expect(self.page.locator("#skill-dialog-result")).to_contain_text("d20 11 +0 = 11")
+        self.page.keyboard.press("Escape")
+
+        self.page.locator("#dogma-catalog > summary").click()
+        self.page.get_by_label("Fome · Nv 1", exact=True).check()
+        self.page.locator('[data-key="fome"] > summary').click()
+        self.page.get_by_role("button", name="Registrar condição de Fome").click()
+        self.page.locator("#skill-roll-open").click()
+        self.page.locator("#selected-skill").select_option("atletismo")
+        self.page.locator("#roll-skill").click()
+        expect(self.page.locator("#skill-dialog-result")).to_contain_text("Fome e sobrecarga")
+        expect(self.page.locator("#skill-dialog-result")).to_contain_text("mestra")
+        self.page.keyboard.press("Escape")
+
+        self.page.get_by_label("FOR", exact=True).fill("2")
+        self.page.get_by_label("FOR", exact=True).press("Tab")
+        expect(movement).to_have_text("11 m")
+        expect(load_note).to_be_hidden()
+        self.page.locator("#skill-roll-open").click()
+        self.page.locator("#roll-skill").click()
+        expect(self.page.locator("#skill-dialog-result")).to_contain_text("d20 11/11 +2 = 13")
+        self.page.keyboard.press("Escape")
+        self.page.get_by_role("button", name="Encerrar condição de Fome").click()
+
+        self.page.get_by_label("FOR", exact=True).fill("0")
+        self.page.get_by_label("FOR", exact=True).press("Tab")
+        self.page.get_by_role("button", name="Editar Suprimentos fictícios").click()
+        editor = self.page.locator("#record-editor")
+        editor.get_by_text("Detalhes do item", exact=True).click()
+        editor.get_by_label("Quantidade", exact=True).fill("2")
+        editor.get_by_role("button", name="Salvar registro").click()
+        expect(load_note).to_be_hidden()
+        expect(movement).to_have_text("11 m")
+        self.page.locator("#skill-roll-open").click()
+        self.page.locator("#roll-skill").click()
+        expect(self.page.locator("#skill-dialog-result")).to_contain_text("d20 11 +0 = 11")
+
+    def test_import_preserves_excess_and_flags_physical_casting_interaction(self):
+        self.open_sheet()
+        self.import_file({
+            "nome": "Eblis", "deslocamento": 11,
+            "pericias": {"Poder": {"val": 7, "attr": "FOR", "checked": True}},
+            "itens": [{"id": "carga", "nome": "Carga fictícia", "quantidade": 3, "espacos": 3}],
+            "runas": [{"id": "magia", "nome": "Runa fictícia", "usos": 1, "usosRestantes": 1}],
+        }, confirm=False)
+        expect(self.page.locator("#review-content")).to_contain_text("Acima do limite máximo em 2 espaços")
+        self.page.locator("#confirm-review").click()
+        self.expect_inventory(10, 6)
+        expect(self.page.locator("#inventory-load-note")).to_contain_text("Acima do limite máximo em 2 espaços")
+
+        editor = self.add_record("Item acima do limite")
+        expect(editor.locator("#editor-feedback")).to_contain_text("não tem espaços suficientes")
+        self.page.keyboard.press("Escape")
+        saved = self.page.evaluate("async () => (await (await import('../js/sheets.js')).loadSheet('eblis')).data")
+        self.assertEqual({item["id"] for item in saved["entries"]}, {"magia", "carga"})
+        self.assertEqual(saved["overrides"], {"speed": 11})
+        self.assertNotIn("overloaded", saved)
+
+        rune = self.page.locator("#inventory-items .record").filter(has_text="Runa fictícia")
+        rune.locator(":scope > summary").click()
+        rune.get_by_text("Conjuração", exact=True).click()
+        roll = rune.get_by_role("button", name="Rolar Poder com vantagem")
+        roll.click()
+        expect(rune.locator(".cast-controls [role=status]")).to_contain_text("vantagem de conjuração coincide")
+        expect(rune.get_by_label("Total de Poder")).to_have_value("")
+        self.page.get_by_label("Atributo de Poder", exact=True).select_option("CAR")
+        self.page.evaluate("Math.random = () => 0.5")
+        roll.click()
+        expect(rune.get_by_label("Total de Poder")).to_have_value("18")
+
+        self.page.get_by_role("button", name="Editar Carga fictícia").click()
+        editor = self.page.locator("#record-editor")
+        editor.get_by_text("Detalhes do item", exact=True).click()
+        editor.get_by_label("Quantidade", exact=True).fill("2")
+        editor.get_by_role("button", name="Salvar registro").click()
+        self.expect_inventory(7, 6)
+        expect(self.page.locator("#inventory-load-note")).not_to_contain_text("Acima do limite máximo")
 
     def test_single_inventory_transfer_and_optional_controls(self):
         self.open_sheet()
@@ -342,11 +466,11 @@ class EblisTest(unittest.TestCase):
         row = self.page.locator("[data-key='record-0']")
         row.locator(":scope > summary").click()
         row.get_by_role("button", name="Mover para a bolsa").click()
-        expect(self.page.locator("#inventory-status")).to_contain_text("0 de 6")
+        self.expect_inventory(0, 6)
         expect(self.page.locator("#rune-bag-status")).to_have_text("1/2 runas")
         self.assertEqual(row.count(), 1)
         row.get_by_role("button", name="Mover ao inventário").click()
-        expect(self.page.locator("#inventory-status")).to_contain_text("1 de 6")
+        self.expect_inventory(1, 6)
         self.assertEqual(row.count(), 1)
         self.add_record("Habilidade nova", trigger="#add-ability")
         expect(self.page.locator("#acquired-records")).to_contain_text("Habilidade nova")

@@ -18,7 +18,7 @@ PUBLIC_FILES = (
     "css/observatorio.css", "css/observatorio-sheet-view.css",
     "data/characters.js",
     "js/hub.js", "js/characters.js", "js/settings.js", "js/storage.js", "js/wheel.js", "js/wheel-art.js",
-    "js/eblis-dom.js", "js/eblis-import.js", "js/eblis-rules.js", "js/sheet-format.js",
+    "js/eblis-dom.js", "js/eblis-import.js", "js/eblis-rules.js", "js/sheet-format.js", "js/sheet-inventory.js",
     "js/lexoh-rules.js", "js/nyara-rules.js",
     "js/character-comms.js", "js/observatorio-comms.js",
     "js/character-sheet-online.js", "js/character-sheet-offline.js",

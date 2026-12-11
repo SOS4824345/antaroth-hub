@@ -93,8 +93,11 @@ test('capacidade única, bolsa e Consumir Arcano nos níveis 1, 2, 3, 5 e 6', as
     const state = inventoryState(sheet);
     assert.equal(state.main.capacity, 6);
     assert.equal(state.main.used, main);
-    assert.equal(state.main.free, Math.max(0, 6 - main));
-    assert.equal(state.main.excess, Math.max(0, main - 6));
+    assert.equal(state.main.maximum, 8);
+    assert.equal(state.main.extraAvailable, 2 - Math.max(0, main - 6));
+    assert.equal(state.main.excess, 0);
+    assert.equal(state.main.overloaded, main > 6);
+    assert.equal(state.main.effectiveSpeed, main > 6 ? 4.5 : 9);
     assert.equal(state.bag.used, bag);
     assert.equal(state.bag.excess, bagOverflow);
     assert.equal(state.arcana.used, consumed);
@@ -114,8 +117,10 @@ test('edições devem resolver ou preservar os excessos, sem criar outros', asyn
     { category: 'weapon', spaces: 0 },
   ];
   const full = inventoryState(sheet);
-  const occupied = inventoryState({ ...sheet, entries: [...sheet.entries, { category: 'magic' }] });
-  assert.equal(inventoryExpansion(full, occupied), 'main');
+  for (const quantity of [1, 2, 3]) {
+    const occupied = inventoryState({ ...sheet, entries: [...sheet.entries, { category: 'magic', quantity }] });
+    assert.equal(inventoryExpansion(full, occupied), quantity === 3 ? 'main' : null);
+  }
   const movedEntries = sheet.entries.map(entry => entry.category === 'rune' ? { ...entry, inBag: true } : entry);
   const moved = inventoryState({ ...sheet, entries: movedEntries });
   assert.equal(inventoryExpansion(full, moved), null);
@@ -123,6 +128,39 @@ test('edições devem resolver ou preservar os excessos, sem criar outros', asyn
   assert.equal(inventoryExpansion(moved, inventoryState({
     ...sheet, entries: [...movedEntries, { category: 'rune', inBag: true }],
   })), 'bag');
+});
+
+test('alterar FOR, ajuste e alocações recalcula a sobrecarga sem alterar a ficha', async () => {
+  const { inventoryState, inventoryExpansion } = await import('../js/eblis-rules.js');
+  const sheet = newSheet();
+  sheet.attributes.FOR = 2;
+  sheet.resources.level = 6;
+  sheet.overrides.speed = 11;
+  sheet.entries = [
+    { id: 'carga', category: 'item', quantity: 3, spaces: 2 },
+    { id: 'bolsa', category: 'rune', quantity: 2, spaces: 1, inBag: true },
+    { id: 'arcano', category: 'magic', quantity: 1, spaces: 2, consumed: true },
+  ];
+  assert.equal(inventoryState(sheet).main.effectiveSpeed, 11);
+  sheet.resources.level = 2;
+  const normal = inventoryState(sheet);
+  assert.equal(normal.main.used, 10);
+  assert.equal(normal.main.overloaded, true);
+  assert.equal(normal.main.effectiveSpeed, 5.5);
+  assert.equal(normal.main.excess, 0);
+
+  sheet.attributes.FOR = 0;
+  const original = structuredClone(sheet);
+  const legacy = inventoryState(sheet);
+  assert.equal(legacy.main.excess, 2);
+  assert.equal(inventoryExpansion(legacy, inventoryState({ ...sheet, entries: [...sheet.entries, { category: 'item' }] })), 'main');
+  const reduced = inventoryState({ ...sheet, entries: [{ ...sheet.entries[0], spaces: 1 }, ...sheet.entries.slice(1)] });
+  assert.equal(inventoryExpansion(legacy, reduced), null);
+  assert.deepEqual(sheet, original);
+
+  sheet.overrides.inventory = 10;
+  assert.equal(inventoryState(sheet).main.overloaded, false);
+  assert.equal(inventoryState(sheet).main.effectiveSpeed, 11);
 });
 
 test('Consumir Arcano segue os três graus e preserva os registros', async () => {

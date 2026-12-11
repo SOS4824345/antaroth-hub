@@ -1,4 +1,6 @@
 // Catálogo de regras gerais e da classe Mártir. Nenhuma escolha de campanha.
+import { inventoryLoad, mayIncreaseLoad } from './sheet-inventory.js';
+
 export const attributes = ['FOR', 'AGI', 'VIG', 'INT', 'SEN', 'CAR'];
 export const skills = [
   ['acuidade', 'Acuidade', 'SEN'], ['adestramento', 'Adestramento', 'SEN'],
@@ -295,11 +297,13 @@ export function inventoryState(sheet, current = derived(sheet)) {
       maxUses: Number.isSafeInteger(entry.maxUses) ? entry.maxUses + arcana : null };
   });
 
-  return { items, main: occupancy(Math.max(0, current.inventory), carried),
+  return { items, main: inventoryLoad(Math.max(0, current.inventory), carried, current.speed),
     bag: occupancy(current.bag, bagged, requestedBag),
     arcana: occupancy(current.consumed, consumed, requestedArcana) };
 }
 
 export function inventoryExpansion(before, after) {
-  return ['bag', 'arcana', 'main'].find(group => after[group].excess > before[group].excess) ?? null;
+  const special = ['bag', 'arcana'].find(group => after[group].excess > before[group].excess);
+  if (special) return special;
+  return mayIncreaseLoad(before.main.used, after.main) ? null : 'main';
 }

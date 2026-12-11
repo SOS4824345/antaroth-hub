@@ -1,4 +1,5 @@
 import { attributes, skills } from './eblis-rules.js';
+import { inventoryLoad, mayIncreaseLoad } from './sheet-inventory.js';
 import { normalizeSheetData } from './sheet-format.js';
 
 export { attributes, skills };
@@ -85,7 +86,7 @@ function add(first, second) {
   return first === null || second === null ? null : first + second;
 }
 
-export function generalStats(sheet) {
+export function generalStats(sheet, speed = sheet.overrides.speed ?? 9) {
   const { overrides, resources } = sheet;
   const totals = Object.fromEntries(skills.map(([id, , fallback]) => {
     const skill = skillState(sheet, id, fallback);
@@ -94,7 +95,7 @@ export function generalStats(sheet) {
   }));
   const inventory = overrides.inventory ?? (sheet.attributes.FOR === null ? null : Math.max(0, 6 + sheet.attributes.FOR));
   return {
-    ...overrides, totals, inventory, speed: overrides.speed ?? 9,
+    ...overrides, totals, inventory, speed, load: inventoryLoad(inventory, occupancy(sheet.entries), speed),
     dodge: overrides.dodge ?? (sheet.skills.reflexos?.trained ? add(overrides.defense, overrides.bp) : null),
     block: overrides.block ?? (sheet.skills.tenacidade?.trained ? totals.tenacidade : null),
     dying: resources.life === 0,
@@ -109,9 +110,7 @@ export function occupancy(entries) {
 }
 
 export function assertInventoryChange(previous, next, capacity) {
-  const before = occupancy(previous);
-  const after = occupancy(next);
-  if (after > before && (capacity === null || after > capacity)) {
+  if (!mayIncreaseLoad(occupancy(previous), inventoryLoad(capacity, occupancy(next), null))) {
     throw new Error(capacity === null ? 'Informe FOR ou a capacidade do inventário antes de adicionar espaços.'
       : 'Resolva a ocupação do inventário antes de adicionar espaços.');
   }
