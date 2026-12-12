@@ -9,11 +9,11 @@ export const skills = [
   ['enganacao', 'Enganação', 'CAR'], ['engenharia', 'Engenharia e tecnologias', 'INT'],
   ['furtividade', 'Furtividade', 'AGI'], ['historia', 'História', 'INT'],
   ['intimidacao', 'Intimidação', 'CAR'], ['intuicao', 'Intuição', 'SEN'],
-  ['investigacao', 'Investigação', 'INT'], ['luta', 'Luta', 'FOR'],
-  ['linguagens', 'Linguagens', 'INT'], ['medicina', 'Medicina', 'INT'],
+  ['investigacao', 'Investigação', 'INT'], ['linguagens', 'Linguagens', 'INT'],
+  ['luta', 'Luta', 'FOR'], ['medicina', 'Medicina', 'INT'],
   ['misticismo', 'Misticismo', 'INT'], ['percepcao', 'Percepção', 'SEN'],
-  ['persuasao', 'Persuasão', 'CAR'], ['reflexos', 'Reflexos', 'AGI'],
-  ['poder', 'Poder', 'CAR'], ['religiao', 'Religião', 'INT'],
+  ['persuasao', 'Persuasão', 'CAR'], ['poder', 'Poder', 'CAR'],
+  ['reflexos', 'Reflexos', 'AGI'], ['religiao', 'Religião', 'INT'],
   ['sobrevivencia', 'Sobrevivência', 'SEN'], ['tenacidade', 'Tenacidade', 'VIG'],
 ];
 export const mandatorySkills = ['poder', 'misticismo', 'persuasao'];

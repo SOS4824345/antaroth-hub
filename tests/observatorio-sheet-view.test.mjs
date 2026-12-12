@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { characters } from '../data/characters.js';
-import { newSheet } from '../js/eblis-rules.js';
+import { newSheet, skills } from '../js/eblis-rules.js';
 import { newLexoh } from '../js/lexoh-rules.js';
 import { newNyara } from '../js/nyara-rules.js';
 import { projectWatchSheet } from '../js/observatorio-sheet-view.js';
@@ -10,6 +10,36 @@ const project = (id, sheet) => projectWatchSheet(characters.find(character => ch
 const item = (id, quantity, spaces) => ({ id, kind: 'item', name: id, description: '', quantity, spaces });
 const record = (id, quantity, spaces) => ({ id, category: 'item', name: id, description: '', quantity, spaces });
 const inventorySummary = view => new Map(view.resources).get('Espaços de inventário');
+
+test('as 24 perícias aparecem em ordem pt-BR e mantêm os valores associados', () => {
+  const names = skills.map(([, name]) => name);
+  assert.equal(new Set(names).size, 24);
+  const ordered = [...names].sort(new Intl.Collator('pt-BR').compare);
+  assert.deepEqual(names, ordered);
+
+  for (const [id, make] of [['eblis', newSheet], ['nyara', newNyara], ['lexoh', newLexoh]]) {
+    const sheet = make();
+    sheet.resources.level = 1;
+    Object.assign(sheet.attributes, { INT: 4, FOR: 2, CAR: 3, AGI: 1 });
+    sheet.overrides.bp = 2;
+    sheet.skills = {
+      luta: { attribute: 'FOR', trained: true, modifier: 1 },
+      linguagens: { attribute: 'INT', trained: false, modifier: 5 },
+      reflexos: { attribute: 'AGI', trained: true, modifier: -1 },
+      poder: { attribute: 'CAR', trained: false, override: 17 },
+    };
+    const saved = structuredClone(sheet.skills);
+    const rows = project(id, sheet).skills;
+    assert.deepEqual(rows.map(row => row.name), ordered, id);
+    assert.deepEqual(rows.filter(row => ['Linguagens', 'Luta', 'Poder', 'Reflexos'].includes(row.name)), [
+      { name: 'Linguagens', attribute: 'INT', trained: false, total: 9 },
+      { name: 'Luta', attribute: 'FOR', trained: true, total: 5 },
+      { name: 'Poder', attribute: 'CAR', trained: id === 'eblis', total: 17 },
+      { name: 'Reflexos', attribute: 'AGI', trained: true, total: 2 },
+    ], id);
+    assert.deepEqual(sheet.skills, saved, id);
+  }
+});
 
 test('Eblis: a projeção preserva marcações de bolsa e Arcano ao recalcular a carga', () => {
   const document = newSheet();
