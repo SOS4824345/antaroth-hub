@@ -1,110 +1,271 @@
+/* Prata e Carvão · ficha de Lexo’h. */
 :root[data-sheet="lexoh"] {
-  --ink: #eeede3;
-  --muted: #bdc6bf;
-  --line: #465a5b;
-  --ground: #151e21;
-  --paper: #202d31;
-  --field: #172327;
-  --field-hover: #2b3b3f;
-  --strong-line: #647e80;
-  --trim: #aab9ad;
-  --ambient: #34494e;
-  --life-ink: #b0cdb7;
-  --corruption-ink: #d0afc8;
+  --ground: #141414;
+  --paper: #222222;
+  --field: #323232;
+  --field-hover: #3c3b39;
+  --line: #51504e;
+  --strong-line: #7b7974;
+  --accent: #dedbd4;
+  --trim: #b6b2a9;
+  --ink: #e8e7e4;
+  --muted: #b9b7b1;
+  --life-ink: #d2cdc1;
+  --corruption-ink: #bfb1ab;
+  --wash: #393837;
+  --surface: #252524;
+  --type: ui-monospace, Consolas, monospace;
 }
-[data-sheet="lexoh"] body {
-  background: radial-gradient(ellipse at 76% 3%, var(--ambient), transparent 43rem), var(--ground);
-}
+[data-sheet="lexoh"] body { background: var(--ground); }
+[data-sheet="lexoh"] :is(a,button,summary) { -webkit-tap-highlight-color: transparent; }
+[data-sheet="lexoh"] body::before { opacity: .045; filter: grayscale(1); }
 [data-sheet="lexoh"] .masthead {
-  border-bottom-style: double;
-  letter-spacing: .035em;
+  min-height: 52px;
+  border-bottom: 1px solid #4c4b49;
+  font: 600 .81rem/1.3 var(--type);
+}
+[data-sheet="lexoh"] .masthead a { font: inherit; }
+[data-sheet="lexoh"] .masthead span {
+  color: var(--muted);
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: .08em;
 }
 [data-sheet="lexoh"] .identity {
-  min-height: 134px;
-  background: radial-gradient(ellipse at 86% 55%, #a9c3c01c, transparent 52%);
-  grid-template: auto auto / minmax(0, 1fr) minmax(105px, 47%);
-  column-gap: .65rem;
-  padding-block: 1rem;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 165px;
+  margin-block: .9rem 1rem;
+  padding: clamp(.85rem, 3vw, 2.15rem);
+  grid-template: 1fr auto / minmax(0, 1.1fr) minmax(5rem, .9fr);
+  align-items: end;
+  column-gap: clamp(.55rem, 2vw, 1.8rem);
+  border: 1px solid #626262;
+  background:
+    repeating-linear-gradient(142deg, transparent 0 6px, #f3ede407 6px 7px),
+    linear-gradient(135deg, #383736, #20201f 67%, #191919);
 }
-[data-sheet="lexoh"] .identity h1 { font-size: clamp(3rem, 12vw, 6.4rem); }
-[data-sheet="lexoh"] .identity p { margin: .35rem 0 0; letter-spacing: .075em; }
-.maritime-chart {
+[data-sheet="lexoh"] .identity::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #d4cec044;
+  pointer-events: none;
+  z-index: -1;
+}
+[data-sheet="lexoh"] .identity::after {
+  content: "";
+  position: absolute;
+  width: 88px;
+  height: 1px;
+  bottom: 5px;
+  left: 30px;
+  background: var(--trim);
+  pointer-events: none;
+}
+[data-sheet="lexoh"] .identity h1 {
+  font-weight: 600;
+  font-size: clamp(3.05rem, 11vw, 7.25rem);
+  line-height: .83;
+  color: #f2eee6;
+  letter-spacing: -.064em;
+  text-shadow: 0 2px 2px #000a;
+}
+[data-sheet="lexoh"] .identity p {
+  color: #d5cfc4;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-size: .73rem;
+  margin-block-start: .9rem;
+}
+[data-sheet="lexoh"] #level-slot { align-self: end; grid-area: 2 / 1; }
+[data-sheet="lexoh"] #level-slot label {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  margin: .65rem 0 0;
+  font-family: var(--type);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  gap: .45rem;
+}
+[data-sheet="lexoh"] #level-slot input { width: 3.65rem; }
+[data-sheet="lexoh"] .maritime-chart {
+  position: relative;
   display: grid;
   grid-area: 1 / 2 / 3 / 3;
-  align-self: stretch;
+  align-self: center;
   justify-self: end;
-  width: min(100%, 310px);
+  width: min(100%, 440px);
   place-items: center;
-  color: var(--trim);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 2px, #f2eadd08 2px 3px),
+    radial-gradient(ellipse, #6d675d5a, #322f2b 81%);
+  box-shadow: inset 0 0 0 1px #9e978655, inset 0 0 25px #171615bb;
+  color: #e0d9cb;
 }
-.maritime-chart svg, .maritime-chart .character-symbol { grid-area: 1 / 1; }
-.maritime-chart svg { width: 100%; stroke: currentColor; stroke-width: .8; opacity: .72; }
-.maritime-chart .character-symbol { --character-symbol-size: clamp(2rem, 8vw, 4rem); opacity: .95; }
-.maritime-chart .chart-scale { opacity: .68; }
-.maritime-chart .chart-grid { opacity: .27; }
-.maritime-chart .chart-coast { opacity: .55; }
-.maritime-chart .chart-course { stroke-dasharray: 3 4; opacity: .8; }
-.maritime-chart .chart-marks { opacity: .75; }
-#level-slot { align-self: end; grid-area: 2 / 1; }
-#level-slot label { display: flex; align-items: center; gap: .65rem; width: fit-content; margin: .65rem 0 0; }
-#level-slot input { width: 4.25rem; }
+[data-sheet="lexoh"] .maritime-chart :is(svg, .character-symbol) { grid-area: 1 / 1; }
+[data-sheet="lexoh"] .maritime-chart svg { width: 100%; stroke: currentColor; stroke-width: .64; opacity: .88; }
+[data-sheet="lexoh"] .maritime-chart .chart-scale { opacity: .68; }
+[data-sheet="lexoh"] .maritime-chart .chart-grid { opacity: .23; }
+[data-sheet="lexoh"] .maritime-chart .chart-coast { opacity: .72; }
+[data-sheet="lexoh"] .maritime-chart .chart-course { stroke-dasharray: 3 4; }
+[data-sheet="lexoh"] .maritime-chart .chart-marks { opacity: .75; }
+[data-sheet="lexoh"] .maritime-chart .character-symbol {
+  --character-symbol-size: clamp(1.8rem, 8vw, 4.9rem);
+  opacity: 1;
+  background: #373530;
+}
 [data-sheet="lexoh"][data-mobile-sheet] .pages { grid-template-columns: minmax(0, 1fr); }
-[data-sheet="lexoh"] .chart-columns, [data-sheet="lexoh"] .chart-column { display: contents; }
+[data-sheet="lexoh"] :is(.chart-columns, .chart-column) { display: contents; }
 [data-sheet="lexoh"] .leaf {
-  border-top-color: var(--line);
-  border-inline-start: 3px double var(--strong-line);
-  background: linear-gradient(105deg, #c6d1c813, transparent 65%), var(--paper);
+  border: 1px solid #52514e;
+  border-block-start-color: #837f76;
+  background: var(--paper);
+  box-shadow: inset 0 1px #f2ece616;
+}
+[data-sheet="lexoh"] .leaf h2 {
+  font-weight: 600;
+  font-size: clamp(1.95rem, 4vw, 2.72rem);
+  color: #eeeae2;
+  align-items: baseline;
 }
 [data-sheet="lexoh"] .leaf h2::after {
-  height: 6px;
-  background: repeating-linear-gradient(90deg, transparent 0 8px, var(--line) 8px 9px),
-    linear-gradient(90deg, var(--strong-line), transparent) left bottom / 100% 1px no-repeat;
+  align-self: center;
+  height: 9px;
+  background:
+    repeating-linear-gradient(90deg, #9e978688 0 1px, transparent 1px 7px) left center / 22px 5px no-repeat,
+    linear-gradient(90deg, #817b6d, #57544d60) left center / 100% 1px no-repeat;
 }
-[data-sheet="lexoh"] .skills thead th:nth-child(2) { width: 4.75rem; }
-[data-sheet="lexoh"] .skill select { font-size: .875rem; }
-.mist-strip {
+[data-sheet="lexoh"] .vitals, [data-sheet="lexoh"] .stats { gap: .45rem; }
+[data-sheet="lexoh"] .vital { background: #2a2928; box-shadow: inset 0 1px #fff1; }
+[data-sheet="lexoh"] .vital .stepper input,
+[data-sheet="lexoh"] #mist-balance,
+[data-sheet="lexoh"] .stats dd { color: #f0ece4; }
+[data-sheet="lexoh"] .track { height: 7px; }
+[data-sheet="lexoh"] .mist-strip {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(125px, 45%);
+  grid-template-columns: minmax(0, 1fr) minmax(116px, .7fr);
   align-items: center;
   gap: .5rem;
-  border: 1px solid var(--line);
+  min-height: 62px;
+  border: 1px solid #898377;
   margin-block: .45rem .15rem;
-  padding: .12rem .45rem;
-  background: linear-gradient(95deg, #b1c5be18, transparent), var(--field);
+  padding: .12rem .42rem .12rem .65rem;
+  background:
+    linear-gradient(90deg, transparent 68%, #1717168c 68%),
+    repeating-linear-gradient(140deg, transparent 0 7px, #f9ead31a 7px 8px),
+    #4a4742;
+  box-shadow: inset 0 0 0 3px #1f1e1c;
 }
-.mist-strip label { display: block; margin: 0; color: var(--ink); }
-#mist-maximum { color: var(--muted); white-space: nowrap; }
-.class-ability summary { overflow-wrap: anywhere; }
-.ability-level { margin-inline-start: .55rem; color: var(--muted); font-size: .77rem; white-space: nowrap; }
-.class-ability .actions { margin-bottom: .65rem; }
-.check-line { display: grid; min-height: 44px; align-items: center; grid-template-columns: 20px minmax(0, 1fr); gap: .55rem; }
-#class-action-fields fieldset { min-width: 0; border: 1px solid var(--line); }
+[data-sheet="lexoh"] .mist-strip label {
+  display: block;
+  margin: 0;
+  font: 650 clamp(1.03rem, 3vw, 1.54rem)/1 var(--heading);
+  color: #f5efe4;
+  padding-block: .2rem;
+}
+[data-sheet="lexoh"] #mist-maximum { color: #e1d8c9; font: .67em var(--type); white-space: nowrap; }
+[data-sheet="lexoh"] #mist-balance {
+  font: 600 clamp(1.65rem, 4.5vw, 2.35rem)/1 var(--heading);
+  font-variant-numeric: tabular-nums;
+  background: #232221;
+  border-color: #615c54;
+  appearance: textfield;
+}
+[data-sheet="lexoh"] #mist-balance::-webkit-inner-spin-button { appearance: none; }
+[data-sheet="lexoh"] .mist-strip button { background: #262422; border-color: #777165; }
+[data-sheet="lexoh"] .mist-strip button:active:not(:disabled) { background: #504c45; }
+[data-sheet="lexoh"] .attributes input,
+[data-sheet="lexoh"] .skill output { font-variant-numeric: tabular-nums; }
+[data-sheet="lexoh"] .skill output { font-family: var(--type); }
+[data-sheet="lexoh"] .attributes label { font: 600 .72rem var(--type); letter-spacing: .07em; }
+[data-sheet="lexoh"] .skills thead th { border-bottom-color: #868173; }
+[data-sheet="lexoh"] .skills thead th:nth-child(2) { width: 4.75rem; }
+[data-sheet="lexoh"] .skill select { font-size: .875rem; }
+[data-sheet="lexoh"] .skills tr:focus-within { background: #373532; }
+[data-sheet="lexoh"] .class-ability summary,
+[data-sheet="lexoh"] .record-head summary,
+[data-sheet="lexoh"] #campaign summary {
+  font-family: var(--heading);
+  font-size: 1.27rem;
+  font-weight: 650;
+}
+[data-sheet="lexoh"] .class-ability summary { color: #e8e1d6; overflow-wrap: anywhere; }
+[data-sheet="lexoh"] .class-ability .actions { margin-bottom: .65rem; }
+[data-sheet="lexoh"] .ability-level {
+  margin-inline-start: .55rem;
+  color: var(--muted);
+  font: .64rem var(--type);
+  white-space: nowrap;
+}
+[data-sheet="lexoh"] details[open] > summary { color: #f0e5d3; }
+[data-sheet="lexoh"] #arquivo .history-controls {
+  padding-block-start: .75rem;
+  border-top: 1px double var(--strong-line);
+}
+[data-sheet="lexoh"] dialog {
+  border: 3px double var(--strong-line);
+  background: #242423;
+  box-shadow: 0 12px 48px #0009;
+}
+[data-sheet="lexoh"] .check-line {
+  display: grid;
+  min-height: 44px;
+  align-items: center;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: .55rem;
+}
+[data-sheet="lexoh"] #class-action-fields fieldset { min-width: 0; border: 1px solid var(--line); }
+[data-sheet="lexoh"] dialog::backdrop { background: #101010cd; }
+[data-sheet="lexoh"] .mobile-nav {
+  border-block-start: 3px double var(--strong-line);
+  background: #1c1c1c;
+}
+[data-sheet="lexoh"] .mobile-nav a[aria-current] { background: #35332f; }
+[data-sheet="lexoh"] #mobile-combat-slot { background: #181817; }
+[data-sheet="lexoh"] .critical,
+[data-sheet="lexoh"][data-dying] [data-vital="life"] label,
+[data-sheet="lexoh"][data-corrupt] [data-vital="corruption"] label { color: #d8b6ab; }
 [data-sheet="lexoh"]:is([data-dying],[data-corrupt]) body::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, #b7c9c341, transparent 12%, transparent 88%, #b7c9c341);
-  animation: lexo-fog 4s ease-in-out infinite alternate;
+  background: linear-gradient(90deg, #c9b9af28, transparent 10%, transparent 90%, #c9b9af28);
 }
-[data-sheet="lexoh"][data-dying] .maritime-chart .chart-marks { animation: lexo-wane 2.6s ease-in-out infinite alternate; }
 [data-sheet="lexoh"][data-corrupt] .maritime-chart .character-symbol {
   color: var(--corruption-ink);
   border-color: currentColor;
-  animation: lexo-seal 4.4s ease-in-out infinite alternate;
 }
-@keyframes lexo-fog { from { opacity: .22; } to { opacity: .72; } }
-@keyframes lexo-wane { to { opacity: .21; } }
-@keyframes lexo-seal { to { opacity: .45; transform: scale(.94); } }
 @media (min-width: 791px) {
-  [data-sheet="lexoh"]:not([data-mobile-sheet]) .identity { min-height: 172px; }
+  [data-sheet="lexoh"]:not([data-mobile-sheet]) .identity { min-height: 258px; }
   [data-sheet="lexoh"]:not([data-mobile-sheet]) .pages { display: block; }
   [data-sheet="lexoh"]:not([data-mobile-sheet]) .chart-columns {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
     align-items: start;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: .8rem;
   }
-  [data-sheet="lexoh"]:not([data-mobile-sheet]) .chart-column { display: grid; min-width: 0; gap: 1rem; }
+  [data-sheet="lexoh"]:not([data-mobile-sheet]) .chart-column { display: grid; min-width: 0; gap: .8rem; }
   [data-sheet="lexoh"]:not([data-mobile-sheet]) #arquivo { margin-top: 1rem; }
+}
+@media (max-width: 440px) {
+  [data-sheet="lexoh"] .identity {
+    min-height: 133px;
+    grid-template-columns: minmax(0, 1.12fr) minmax(5rem, .88fr);
+  }
+  [data-sheet="lexoh"] .leaf { padding-inline: .72rem; }
+  [data-sheet="lexoh"] .masthead span { font-size: .65rem; }
+  [data-sheet="lexoh"] .mist-strip { min-height: 54px; }
+  [data-sheet="lexoh"] .skills thead th:nth-child(2) { width: 4rem; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-sheet="lexoh"] button,
+  [data-sheet="lexoh"] summary { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out; }
+  [data-sheet="lexoh"] summary:hover { color: #faf4e8; }
+  [data-sheet="lexoh"] .mist-strip:focus-within { box-shadow: inset 0 0 0 3px #262422, inset 0 1px 0 #e4d8be6b; }
 }
