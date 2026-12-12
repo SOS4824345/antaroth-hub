@@ -6,10 +6,12 @@ import {
 } from './eblis-rules.js';
 import { abilities, actions, lexohSkill, lexohStats, limitFor, normalizeLexoh } from './lexoh-rules.js';
 import { generalStats, normalizeNyara, recordLabels, skillState } from './nyara-rules.js';
+import { availableChosenActions, chosenActions } from './luccis-abilities.js';
+import { luccisSkill, luccisStats, normalizeLuccis } from './luccis-rules.js';
 import { formatMovement, inventoryLoadLabel, inventoryLoadNotice } from './sheet-inventory.js';
 
-const normalizers = { eblis: normalizeEblis, nyara: normalizeNyara, lexoh: normalizeLexoh };
-const versions = { eblis: 'eblisVersion', nyara: 'nyaraVersion', lexoh: 'lexohVersion' };
+const normalizers = { eblis: normalizeEblis, nyara: normalizeNyara, lexoh: normalizeLexoh, luccis: normalizeLuccis };
+const versions = { eblis: 'eblisVersion', nyara: 'nyaraVersion', lexoh: 'lexohVersion', luccis: 'luccisVersion' };
 const entryLabels = {
   quantity: 'Quantidade', spaces: 'Espaços por unidade', damage: 'Dano', range: 'Alcance',
   resistance: 'Resistência', duration: 'Duração', recharge: 'Recarga',
@@ -58,6 +60,25 @@ function projectEblis(sheet, totals) {
 function projectClass(character, sheet, totals) {
   if (character.id === 'eblis') return projectEblis(sheet, totals);
   if (character.id === 'nyara') return { resources: [], classAbilities: [], classDogmas: [] };
+  if (character.id === 'luccis') {
+    const { soul } = sheet;
+    const resources = [
+      ['Dados de Alma', pair(soul.balance, totals.soulMax)],
+      ['Proficiências adicionais', pair(totals.additional, totals.additionalMax)],
+      ['Armadura Etérea', soul.armor.join(', ') || null],
+      ['Absorver nesta cena', soul.absorbed.map(({ element, value }) => element + ': ' + value).join(', ') || null],
+      ['Elemento registrado', soul.recorded], ['Vínculo', text(soul.bond)],
+      ['Reação no turno', soul.reactionUsed ? 'Usada' : 'Sem uso registrado'],
+      ['Transcender', soul.transcending ? 'Ativo' : null],
+    ];
+    const classAbilities = availableChosenActions(sheet.resources.level).map(({ id, name, level, description }) => ({
+      name, description, fields: [['Nível', level], ['Custo em Dados de Alma', chosenActions[id]?.cost || null]],
+    }));
+    const classDogmas = soul.observations.map(({ kind, target, note }) => ({
+      name: (kind === 'soul' ? 'Alma · ' : 'Fraquezas e resistências · ') + target, description: note, fields: [],
+    }));
+    return { resources, classAbilities, classDogmas };
+  }
   const resources = [
     ['Dados de Bruma', pair(sheet.mist.balance, totals.mistMax)],
     ['Bruma gasta no turno', pair(sheet.mist.spentTurn, totals.bp)],
@@ -113,13 +134,13 @@ export function projectWatchSheet(character, document) {
 
   const sheet = parse(document);
   const totals = character.id === 'eblis' ? derived(sheet) :
-    character.id === 'lexoh' ? lexohStats(sheet) : generalStats(sheet);
+    character.id === 'lexoh' ? lexohStats(sheet) : character.id === 'luccis' ? luccisStats(sheet) : generalStats(sheet);
   const { life, corruption, level } = sheet.resources;
   const conditions = text(sheet.conditions);
   const statuses = [totals.dying && 'Morrendo', totals.corruptionPeak && 'Corrupção máxima'].filter(Boolean);
+  const selectSkill = { lexoh: lexohSkill, luccis: luccisSkill }[character.id] ?? skillState;
   const skillRows = skills.map(([id, name, fallback]) => {
-    const state = totals.skills?.[id] ??
-      (character.id === 'lexoh' ? lexohSkill(sheet, id, fallback) : skillState(sheet, id, fallback));
+    const state = totals.skills?.[id] ?? selectSkill(sheet, id, fallback);
     const attribute = character.id === 'lexoh' && id === 'crime' && level >= 6 ? 'AGI + INT' : state.attribute;
     return { name, attribute, trained: state.trained, total: numeric(state.total ?? totals.totals?.[id]) };
   });
@@ -221,7 +242,8 @@ export function renderWatchSheet(container, character, projection) {
   const fragments = [header];
   if (conditionDetail) fragments.push(el('p', conditionDetail, 'watch-sheet-condition'));
   fragments.push(vitals, classSection, scores, proficiencies);
-  for (const [title, records] of [['Habilidades de classe', classAbilities], ['Dogmas conhecidos', classDogmas], ...entries]) {
+  const observations = character.id === 'luccis' ? 'Observações anímicas e elementais' : 'Dogmas conhecidos';
+  for (const [title, records] of [['Habilidades de classe', classAbilities], [observations, classDogmas], ...entries]) {
     if (!records.length) continue;
     const section = detail(title);
     section.append(recordList(records));

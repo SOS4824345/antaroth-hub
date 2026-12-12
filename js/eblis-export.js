@@ -49,12 +49,12 @@ export function buildOfflineHTML(root, snapshot, reducedMotion) {
   });
 }
 
-export async function buildCharacterOfflineHTML(root, snapshot, reducedMotion, { id, sources, stylesheets, entry: entryPath }) {
+export async function buildCharacterOfflineHTML(root, snapshot, reducedMotion, { id, sources, stylesheets, entry: entryPath, assetPaths }) {
   const [template, entry, styles, embeddedAssets, fontLicense] = await Promise.all([
     localFile(root, 'fichas/' + id + '.html'),
     offlineModules(root, sources, entryPath),
     Promise.all(stylesheets.map(path => localFile(root, path))),
-    Promise.all(Object.entries(assets).map(async ([key, [path, mime]]) =>
+    Promise.all(Object.entries({ ...assets, ...assetPaths }).map(async ([key, [path, mime]]) =>
       [key, dataURL(new Uint8Array(await localFile(root, path, 'arrayBuffer')), mime)])),
     localFile(root, 'assets/fonts/OFL-Cormorant-Garamond.txt'),
   ]);

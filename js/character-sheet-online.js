@@ -5,7 +5,7 @@ import { loadSheet } from './sheets.js';
 import { getPreference } from './storage.js';
 
 
-export async function openCharacterSheet({ id, normalize, validate, mount, cloudConfig, entry, sources, stylesheets }) {
+export async function openCharacterSheet({ id, normalize, validate, mount, cloudConfig, entry, sources, stylesheets, assetPaths }) {
   const root = new URL('../', import.meta.url);
   let report = () => {};
   const snapshotFor = data => serializeSheetSnapshot({ characterId: id, schemaVersion: 1, data });
@@ -40,7 +40,7 @@ export async function openCharacterSheet({ id, normalize, validate, mount, cloud
 
   report = mount(cached?.cached ? cached.record?.data : fault ? null : initial?.data,
     persistence, snapshot => buildCharacterOfflineHTML(root, snapshot,
-      document.documentElement.dataset.motion === 'reduced', { id, entry, sources, stylesheets }));
+      document.documentElement.dataset.motion === 'reduced', { id, entry, sources, stylesheets, assetPaths }));
   report(cached?.cached ? { state: 'ready', message: 'Cópia vinculada neste dispositivo.' }
     : fault ? { state: 'unavailable', message: fault.message }
     : { state: initial ? 'saved' : 'ready', message: pilotError

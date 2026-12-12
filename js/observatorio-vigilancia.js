@@ -6,7 +6,7 @@ import { createWatchApi } from './observatorio-api.js';
 import { mountWatchComms } from './observatorio-comms.js';
 import { projectWatchSheet, renderWatchSheet } from './observatorio-sheet-view.js';
 
-const visibleIds = new Set(['eblis', 'nyara', 'lexoh']);
+const visibleIds = new Set(['eblis', 'nyara', 'lexoh', 'luccis']);
 const roster = new Map(characters.map(character => [
   character.id, character.id === 'nyara' ? { ...character, theme: 'jade' } : character,
 ]));
@@ -66,6 +66,23 @@ export async function prepareWatch(host, lockEntrance) {
   const find = id => host.querySelector('#' + id);
   const space = find('reef-water');
   const canvas = find('reef-flow');
+  if (observerConfig.luccis === true) {
+    const dormant = space.querySelector('[data-character="luccis"]');
+    const node = parsed.createElement('button');
+    node.type = 'button';
+    node.dataset.observe = 'luccis';
+    node.dataset.theme = dormant.dataset.theme;
+    node.className = 'reef-organism reef-organism--luccis';
+    const globe = parsed.createElement('span');
+    globe.className = 'reef-globe';
+    globe.setAttribute('aria-hidden', 'true');
+    const label = parsed.createElement('span');
+    label.className = 'reef-organism-name';
+    label.textContent = 'Luccis';
+    node.append(globe, label);
+    dormant.parentElement.before(node);
+    dormant.remove();
+  }
   const nodes = Array.from(space.querySelectorAll('[data-observe], [data-character]'));
   for (const node of nodes) node.firstElementChild.append(createSeal(roster.get(node.dataset.observe || node.dataset.character)));
   // Opened only after the server confirms the dedicated read permission.

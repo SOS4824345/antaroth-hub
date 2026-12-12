@@ -22,6 +22,9 @@ class CharacterSyncBrowserTest(unittest.TestCase):
     def test_lexoh_auth_offline_conflict_and_recovery(self):
         self.exercise_character("lexoh")
 
+    def test_luccis_auth_offline_conflict_and_recovery(self):
+        self.exercise_character("luccis")
+
     def exercise_character(self, character):
         with ExitStack() as resources:
             fixture = resources.enter_context(Fixture())

@@ -24,6 +24,15 @@ class SitePublicoTest(unittest.TestCase):
                     config = (site / "observatorio/camara/config.js").read_text()
                     self.assertEqual("observerConfig = null" in config, mode == "fichas")
                     self.assertEqual("communications: true" in config, mode == "comunicacoes")
+                    luccis_config = (site / "js/luccis-cloud-config.js").read_text()
+                    self.assertEqual("luccisCloudConfig = null" in luccis_config, mode != "comunicacoes")
+                    self.assertEqual("communications: true" in luccis_config, mode == "comunicacoes")
+                    self.assertEqual("luccis: true" in config, mode == "comunicacoes")
+                    self.assertIn("sheetUrl: './fichas/luccis.html'", (site / "data/characters.js").read_text())
+                    worker = (site / "eblis-offline-worker.js").read_text()
+                    for path in ("fichas/luccis.html", "assets/art/luccis-astrum.webp", "js/luccis-abilities.js"):
+                        self.assertTrue((site / path).is_file())
+                        self.assertIn(path, worker)
                     for character in PLAYERS:
                         path = Path(f"js/{character}-cloud-config.js")
                         published = (site / path).read_text()
